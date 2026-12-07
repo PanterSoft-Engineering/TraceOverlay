@@ -1,14 +1,17 @@
 # Push a vX.Y.Z tag: builds all installers and drafts a GitHub release.
+# "Run workflow" (manual): builds the installers as artifacts, no release.
 # Publish the draft by hand; the in-app updater only sees published releases.
 name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     strategy:
+      fail-fast: false  # one broken platform must not hide the others
       matrix:
         os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -28,13 +31,16 @@ jobs:
           git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - if: runner.os == 'Windows'
-        run: choco install -y --no-progress innosetup
+        run: |
+          choco install -y --no-progress innosetup
+          echo "${env:ProgramFiles(x86)}\Inno Setup 6" >> $env:GITHUB_PATH
       - run: python -m pip install -r requirements.txt pyinstaller imageio-ffmpeg
-      - run: python ci/package.py "${{ github.ref_name }}"
+      - run: python ci/package.py "${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}"
       - uses: actions/upload-artifact@v4
         with: {name: "${{ matrix.os }}", path: "dist/*", if-no-files-found: error}
   release:
     needs: build
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
