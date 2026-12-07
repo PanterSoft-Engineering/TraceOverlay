@@ -1,0 +1,48 @@
+# Push a vX.Y.Z tag: builds all installers and drafts a GitHub release.
+# Publish the draft by hand; the in-app updater only sees published releases.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libmpv-dev
+          echo "CC=clang" >> "$GITHUB_ENV"
+          echo "CXX=clang++" >> "$GITHUB_ENV"
+      # git clone, not an action: it also covers Linux arm64.
+      - shell: bash
+        run: |
+          git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - if: runner.os == 'Windows'
+        run: choco install -y --no-progress innosetup
+      - run: python -m pip install -r requirements.txt pyinstaller imageio-ffmpeg
+      - run: python ci/package.py "${{ github.ref_name }}"
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}", path: "dist/*", if-no-files-found: error}
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: dist, merge-multiple: true}
+      - run: |
+          echo "${GITHUB_REF_NAME#v}" > dist/version.txt
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "TraceOverlay ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

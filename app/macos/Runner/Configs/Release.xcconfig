@@ -1,0 +1,7 @@
+#include "../../Flutter/Flutter-Release.xcconfig"
+#include "Warnings.xcconfig"
+
+// ponytail: arm64 only. The bundled Python bridge is arm64 anyway, and Xcode
+// 27's lipo rejects the multi-arch `-verify_arch` Flutter 3.41 runs for
+// universal builds. Drop this once Intel Macs get their own build.
+ARCHS = arm64

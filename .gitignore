@@ -1,0 +1,32 @@
+.DS_Store
+assets/*
+# Runtime assets the app and the test suite need in a fresh clone.
+!assets/icons/
+!assets/widget_presets.json
+!assets/sample/
+src/__pycache__/*
+src/widgets/__pycache__/*
+.github/copilot-instructions.md
+build/*
+dist/*
+logs/*
+*.pyc
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+*.cover
+.hypothesis/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+# macOS AppleDouble sidecars (non-HFS volumes, e.g. the portable SSD)
+._*
+
+.VSCodeCounter/
+.vscode/

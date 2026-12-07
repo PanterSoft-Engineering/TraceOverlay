@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The UI spawns src/bridge.py and opens MF4/video files the user picks
+	     from anywhere on disk; the App Sandbox permits neither. This tool ships
+	     outside the App Store, same as the PyQt app it replaces. Re-enable the
+	     sandbox only alongside a bundled, signed Python and security-scoped
+	     bookmarks for every file path. -->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+</dict>
+</plist>

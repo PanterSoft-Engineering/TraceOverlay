@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="512" viewBox="0 0 768 512">
+  <!-- carbon plate: grips outboard, straight top for the display -->
+  <path d="M136 84 Q176 58 250 64 H518 Q592 58 632 84 Q724 150 724 262 Q724 388 660 448 Q628 476 596 446 L556 396 H212 L172 446 Q140 476 108 448 Q44 388 44 262 Q44 150 136 84 Z"
+        fill="#1B1D22" stroke="#F2F3F5" stroke-width="14" stroke-linejoin="round"/>
+  <!-- grips -->
+  <g fill="#2A2D33" stroke="#F2F3F5" stroke-opacity=".5" stroke-width="6">
+    <path d="M84 170 Q104 124 150 118 L176 400 Q132 420 108 400 Q72 300 84 170 Z"/>
+    <path d="M684 170 Q664 124 618 118 L592 400 Q636 420 660 400 Q696 300 684 170 Z"/>
+  </g>
+  <!-- shift lights -->
+  <g><circle cx="304" cy="96" r="9" fill="#F2F3F5"/><circle cx="324" cy="96" r="9" fill="#F2F3F5"/><circle cx="344" cy="96" r="9" fill="#F2F3F5"/>
+     <circle cx="364" cy="96" r="9" fill="#FF6B1A"/><circle cx="384" cy="96" r="9" fill="#FF6B1A"/><circle cx="404" cy="96" r="9" fill="#FF6B1A"/>
+     <circle cx="424" cy="96" r="9" fill="#FF3333"/><circle cx="444" cy="96" r="9" fill="#FF3333"/><circle cx="464" cy="96" r="9" fill="#FF3333"/></g>
+  <!-- display -->
+  <rect x="274" y="122" width="220" height="112" rx="14" fill="#0E0F11" stroke="#3A3D44" stroke-width="6"/>
+  <text x="384" y="202" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="68" fill="#FF6B1A" text-anchor="middle">3</text>
+  <rect x="294" y="140" width="50" height="12" rx="6" fill="#F2F3F5" fill-opacity=".6"/>
+  <rect x="424" y="140" width="50" height="12" rx="6" fill="#F2F3F5" fill-opacity=".6"/>
+  <!-- buttons and rotaries -->
+  <g stroke="#1B1D22" stroke-width="6">
+    <circle cx="232" cy="200" r="24" fill="#FF6B1A"/><circle cx="536" cy="200" r="24" fill="#FF6B1A"/>
+    <circle cx="232" cy="276" r="24" fill="#F2F3F5"/><circle cx="536" cy="276" r="24" fill="#F2F3F5"/>
+  </g>
+  <g fill="#2A2D33" stroke="#F2F3F5" stroke-width="8">
+    <circle cx="320" cy="310" r="34"/><circle cx="448" cy="310" r="34"/>
+  </g>
+  <path d="M320 310 L320 284 M448 310 L470 292" stroke="#FF6B1A" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="384" cy="360" r="18" fill="#FF3333" stroke="#1B1D22" stroke-width="6"/>
+</svg>

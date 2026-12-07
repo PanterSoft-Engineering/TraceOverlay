@@ -1,0 +1,382 @@
+{
+  "Motorsport Basis": {
+    "description": "Grundlegende Motorsport-Widgets: Geschwindigkeit, Drehmoment, Gas/Bremse",
+    "widgets": [
+      {
+        "widget_type": "Gauge Widget",
+        "widget_id": "speed_gauge",
+        "parameters": {
+          "signal_name": "",
+          "label": "Speed",
+          "unit": "km/h",
+          "size": 180,
+          "min_value": 0,
+          "max_value": 200,
+          "tick_count": 10,
+          "decimals": 0,
+          "show_label": true,
+          "arc_color": "#00AAFF",
+          "needle_color": "#FF3333",
+          "text_color": "#FFFFFF",
+          "bg_color": "#1A1A1A",
+          "style": "Dreiviertel"
+        }
+      },
+      {
+        "widget_type": "AWD Distribution Widget",
+        "widget_id": "torque_dist",
+        "parameters": {
+          "fl_signal": "",
+          "fr_signal": "",
+          "rl_signal": "",
+          "rr_signal": "",
+          "bar_width": 50,
+          "bar_height": 100,
+          "reset_time_s": 2,
+          "H_spacing": 20,
+          "V_spacing": 10,
+          "max_val": 21
+        }
+      },
+      {
+        "widget_type": "Dual Bar Widget",
+        "widget_id": "apps_brake",
+        "parameters": {
+          "signal1_name": "",
+          "signal2_name": "",
+          "bar_width": 10,
+          "bar_height": 100,
+          "green_min_val": 0,
+          "green_max_val": 100,
+          "red_min_val": 0,
+          "red_max_val": 100
+        }
+      }
+    ]
+  },
+  "Datenanalyse": {
+    "description": "Widgets für detaillierte Signalanalyse mit Charts",
+    "widgets": [
+      {
+        "widget_type": "Chart Widget",
+        "widget_id": "signal_chart_1",
+        "parameters": {
+          "time_window": 10.0,
+          "show_border": true,
+          "signal1_name": "",
+          "signal1_color": "#00FF00",
+          "width": 300,
+          "height": 150
+        }
+      },
+      {
+        "widget_type": "Text Widget",
+        "widget_id": "value_display",
+        "parameters": {
+          "signal_name": "",
+          "text": "Wert",
+          "text_size": 14,
+          "text_color": "#FFFFFF"
+        }
+      }
+    ]
+  },
+  "EV-Monitoring": {
+    "description": "Elektrofahrzeug-spezifische Überwachung",
+    "widgets": [
+      {
+        "widget_type": "Gauge Widget",
+        "widget_id": "soc_gauge",
+        "parameters": {
+          "signal_name": "",
+          "label": "SOC",
+          "unit": "%",
+          "size": 140,
+          "min_value": 0,
+          "max_value": 100,
+          "tick_count": 10,
+          "decimals": 0,
+          "show_label": true,
+          "arc_color": "#44DD44",
+          "needle_color": "#FF8800",
+          "text_color": "#FFFFFF",
+          "bg_color": "#1A1A1A",
+          "style": "Dreiviertel"
+        }
+      },
+      {
+        "widget_type": "Indicator Widget",
+        "widget_id": "ready_indicator",
+        "parameters": {
+          "signal_name": "",
+          "threshold": 0.5,
+          "diameter": 30,
+          "on_color": "#00FF00",
+          "off_color": "#333333"
+        }
+      },
+      {
+        "widget_type": "Single Bar Widget",
+        "widget_id": "power_bar",
+        "parameters": {
+          "signal_name": "",
+          "bar_width": 20,
+          "bar_height": 120,
+          "min_value": 0,
+          "max_value": 100,
+          "reset_time_s": 1,
+          "max_history": true,
+          "color": "#FF8800"
+        }
+      }
+    ]
+  },
+  "GPS-Strecke": {
+    "description": "Strecken-Widget mit Rundenzeiten",
+    "widgets": [
+      {
+        "widget_type": "Course Widget",
+        "widget_id": "course_map",
+        "parameters": {
+          "width": 250,
+          "height": 250,
+          "gps_lat_signal": "",
+          "gps_lon_signal": ""
+        }
+      },
+      {
+        "widget_type": "Text Widget",
+        "widget_id": "laptime",
+        "parameters": {
+          "signal_name": "",
+          "text": "Rundenzeit",
+          "text_size": 16,
+          "text_color": "#FFFF00"
+        }
+      },
+      {
+        "widget_type": "Lap Timer Widget",
+        "widget_id": "lap_timer",
+        "parameters": {
+          "course_widget": "",
+          "show_delta": true,
+          "show_last": true,
+          "show_best": true,
+          "show_lap_number": true,
+          "text_size": 22,
+          "text_color": "#FFFFFF",
+          "show_background": true
+        }
+      }
+    ]
+  },
+  "Fahrer-HUD": {
+    "description": "Cockpit-Ansicht: Schaltanzeige, Gang, Kennwerte-Tabelle und G-Kräfte",
+    "widgets": [
+      {
+        "widget_type": "Shift Light Widget",
+        "widget_id": "hud_shiftlight",
+        "parameters": {
+          "signal_name": "",
+          "led_count": 12,
+          "led_size": 22,
+          "spacing": 6,
+          "min_value": 4000,
+          "max_value": 12000,
+          "green_leds": 5,
+          "yellow_leds": 4,
+          "off_color": "#1A1A1A",
+          "show_value": true
+        }
+      },
+      {
+        "widget_type": "Signal Table Widget",
+        "widget_id": "hud_table",
+        "parameters": {
+          "width": 240,
+          "row_height": 24,
+          "decimals": 1,
+          "show_background": true,
+          "text_color": "#FFFFFF",
+          "signal1_name": "",
+          "label1": "Speed",
+          "signal2_name": "",
+          "label2": "Wasser",
+          "signal3_name": "",
+          "label3": "Öl"
+        }
+      },
+      {
+        "widget_type": "G-Force Widget",
+        "widget_id": "hud_gforce",
+        "parameters": {
+          "gforce_x_signal": "",
+          "gforce_y_signal": "",
+          "diameter": 140,
+          "max_value": 2,
+          "filter_window": 5,
+          "convert_to_g": true,
+          "retention_time": 1000
+        }
+      },
+      {
+        "widget_type": "State Widget",
+        "widget_id": "hud_gear",
+        "parameters": {
+          "signal_name": "",
+          "states": "-1=R:#FF3333; 0=N:#FFD700",
+          "label": "Gang",
+          "default_color": "#FFFFFF",
+          "text_size": 64,
+          "show_background": true
+        }
+      }
+    ]
+  },
+  "Endurance-Übersicht": {
+    "description": "Langstrecke: Temperaturen und Ladezustand im Blick behalten",
+    "widgets": [
+      {
+        "widget_type": "Signal Table Widget",
+        "widget_id": "endu_temps",
+        "parameters": {
+          "width": 260,
+          "row_height": 22,
+          "decimals": 1,
+          "show_background": true,
+          "text_color": "#FFFFFF",
+          "signal1_name": "",
+          "label1": "Motor max",
+          "signal2_name": "",
+          "label2": "Inverter max",
+          "signal3_name": "",
+          "label3": "Akku max",
+          "signal4_name": "",
+          "label4": "Akku min",
+          "signal5_name": "",
+          "label5": "SoC",
+          "signal6_name": "",
+          "label6": "Spannung"
+        }
+      },
+      {
+        "widget_type": "Chart Widget",
+        "widget_id": "endu_temp_trend",
+        "parameters": {
+          "width": 420,
+          "height": 180,
+          "max_points": 400,
+          "y_min": 0,
+          "y_max": 80,
+          "time_window": 60,
+          "show_border": true,
+          "signal1_name": "",
+          "signal1_color": "#FF6B6B",
+          "signal2_name": "",
+          "signal2_color": "#4ECDC4",
+          "signal3_name": "",
+          "signal3_color": "#FFD93D"
+        }
+      },
+      {
+        "widget_type": "Indicator Widget",
+        "widget_id": "endu_warning",
+        "parameters": {
+          "signal_name": "",
+          "diameter": 40,
+          "threshold": 60,
+          "text": "Temp",
+          "on_color": "#FF4136",
+          "off_color": "#7F8C8D"
+        }
+      },
+      {
+        "widget_type": "Corner Widget",
+        "widget_id": "endu_tyres",
+        "parameters": {
+          "fl_signal": "",
+          "fr_signal": "",
+          "rl_signal": "",
+          "rr_signal": "",
+          "label": "Reifen °C",
+          "size": 160,
+          "decimals": 0,
+          "show_values": true,
+          "min_value": 40,
+          "max_value": 110,
+          "cold_color": "#0088FF",
+          "ok_color": "#00FF00",
+          "hot_color": "#FF3333"
+        }
+      }
+    ]
+  },
+  "Fahrwerk": {
+    "description": "Federwege pro Rad plus Lenkwinkel",
+    "widgets": [
+      {
+        "widget_type": "Single Bar Widget",
+        "widget_id": "susp_fl",
+        "parameters": {
+          "signal_name": "",
+          "bar_width": 30,
+          "bar_height": 120,
+          "min_value": 0,
+          "max_value": 50,
+          "reset_time_s": 2,
+          "max_history": true,
+          "color": "#00AAFF"
+        }
+      },
+      {
+        "widget_type": "Single Bar Widget",
+        "widget_id": "susp_fr",
+        "parameters": {
+          "signal_name": "",
+          "bar_width": 30,
+          "bar_height": 120,
+          "min_value": 0,
+          "max_value": 50,
+          "reset_time_s": 2,
+          "max_history": true,
+          "color": "#00AAFF"
+        }
+      },
+      {
+        "widget_type": "Single Bar Widget",
+        "widget_id": "susp_rl",
+        "parameters": {
+          "signal_name": "",
+          "bar_width": 30,
+          "bar_height": 120,
+          "min_value": 0,
+          "max_value": 50,
+          "reset_time_s": 2,
+          "max_history": true,
+          "color": "#FFD93D"
+        }
+      },
+      {
+        "widget_type": "Single Bar Widget",
+        "widget_id": "susp_rr",
+        "parameters": {
+          "signal_name": "",
+          "bar_width": 30,
+          "bar_height": 120,
+          "min_value": 0,
+          "max_value": 50,
+          "reset_time_s": 2,
+          "max_history": true,
+          "color": "#FFD93D"
+        }
+      },
+      {
+        "widget_type": "Rotation Widget",
+        "widget_id": "susp_steering",
+        "parameters": {
+          "signal_name": ""
+        }
+      }
+    ]
+  }
+}

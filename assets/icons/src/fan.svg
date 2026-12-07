@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect x="24" y="24" width="464" height="464" rx="72" fill="#1B1D22"/>
+  <rect x="44" y="44" width="424" height="424" rx="56" fill="none" stroke="#F2F3F5" stroke-width="16"/>
+  <g fill="#F2F3F5"><circle cx="100" cy="100" r="18"/><circle cx="412" cy="100" r="18"/><circle cx="100" cy="412" r="18"/><circle cx="412" cy="412" r="18"/></g>
+  <circle cx="256" cy="256" r="192" fill="none" stroke="#F2F3F5" stroke-opacity=".35" stroke-width="8"/>
+  <g fill="#FF6B1A">
+    <path id="b" d="M256 206 C 250 150, 280 96, 340 84 C 350 140, 320 190, 282 214 Z"/>
+    <use href="#b" transform="rotate(51.43 256 256)"/><use href="#b" transform="rotate(102.86 256 256)"/>
+    <use href="#b" transform="rotate(154.29 256 256)"/><use href="#b" transform="rotate(205.71 256 256)"/>
+    <use href="#b" transform="rotate(257.14 256 256)"/><use href="#b" transform="rotate(308.57 256 256)"/>
+  </g>
+  <circle cx="256" cy="256" r="56" fill="#1B1D22" stroke="#F2F3F5" stroke-width="16"/>
+  <circle cx="256" cy="256" r="16" fill="#FF6B1A"/>
+</svg>

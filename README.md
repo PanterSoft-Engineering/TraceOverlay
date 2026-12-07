@@ -1,0 +1,95 @@
+<p align="center">
+  <img src="app/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png" width="120" alt="TraceOverlay icon">
+</p>
+
+<h1 align="center">TraceOverlay</h1>
+
+<p align="center">
+  Flutter desktop app + Python backend for overlaying MF4 signal data on synchronized video.
+</p>
+
+## Features
+
+- 🎥 Synchronized video + MF4 playback
+- 📊 Custom dashboard widgets (chart, bar, indicator, text, g-force, course, rotation)
+- 🎨 Export video with rendered signal overlays, hardware-accelerated
+- 🔄 Precise timestamp sync between video and data
+- 💾 Save/load widget layouts as `.cfg` projects
+
+## Requirements
+
+- Flutter (desktop)
+- Python 3.8+
+- FFmpeg
+
+## Install
+
+```bash
+make deps   # installs everything missing: venv, FFmpeg, desktop toolchain, Flutter SDK
+make setup  # just the Python venv
+```
+
+On Windows, install GNU make first (`winget install GnuWin32.Make`); admin rights needed for VS/Developer Mode steps.
+
+<details>
+<summary>Alternative: pip / setup.sh</summary>
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+or
+
+```bash
+./setup.sh
+```
+</details>
+
+## Run
+
+```bash
+make run            # flutter run -d macos; spawns src/bridge.py from .venv
+make run_release     # compiled, for realistic playback performance
+```
+
+No data at hand? `assets/sample/` holds a synthetic video and MF4 log.
+
+**Workflow:** File → Load Video → Load MF4 Data → Sync Screen (align timestamps) → Widgets → Add Widget → File → Export Video with Overlay
+
+## Build releases
+
+```bash
+.venv/bin/pip install pyinstaller imageio-ffmpeg
+.venv/bin/python ci/package.py 1.2.3     # -> dist/TraceOverlay-<os>-<arch>.<ext>
+```
+
+`ci/package.py` freezes `src/bridge.py`, builds the Flutter app, and wraps both in a DMG (macOS), Inno Setup installer (Windows) or AppImage (Linux). GitHub Actions runs this on `v*` tags and drafts a release.
+
+## Project structure
+
+```
+TraceOverlay/
+├── app/          Flutter desktop UI (screens, dialogs, overlay painters)
+├── src/          Python backend
+│   ├── bridge.py          JSON-lines RPC the UI talks to
+│   ├── widget_schemas.py  Overlay widget parameters
+│   ├── widgets/           Course geometry, lap timing, field types
+│   └── prepare_video.py   CLI: join clips with ffmpeg
+├── ci/           Release packaging
+├── assets/       Icons, synthetic sample data
+└── requirements.txt
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Installers bundle third-party software, including GPL and LGPL components: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Author
+
+Nico Mattes. A [PanterSoft Engineering](https://github.com/PanterSoft-Engineering) project.
+
+## Credits
+
+asammdf · FFmpeg · media_kit

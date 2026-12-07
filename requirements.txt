@@ -1,0 +1,2 @@
+asammdf>=8.0,<9
+opencv-python>=4.8,<5
