@@ -16,7 +16,25 @@
 - 🔄 Precise timestamp sync between video and data
 - 💾 Save/load widget layouts as `.cfg` projects
 
+## Download
+
+Installers are on the [Releases page](https://github.com/PanterSoft-Engineering/TraceOverlay/releases). They include Python and FFmpeg.
+
+| System | File |
+|---|---|
+| macOS (Apple Silicon) | `TraceOverlay-macos-arm64.dmg` |
+| Windows (x64) | `TraceOverlay-windows-x64-setup.exe` |
+| Linux (x86_64 / arm64) | `TraceOverlay-linux-*.AppImage` |
+
+The builds are not signed with a developer certificate, so the system warns on first start:
+
+- **macOS:** drag the app to Applications and open it once. Then allow it under System Settings → Privacy & Security → Open Anyway.
+- **Windows:** in the SmartScreen dialog, click More info → Run anyway.
+- **Linux:** run `chmod +x TraceOverlay-*.AppImage` before starting it.
+
 ## Requirements
+
+To build and run from source:
 
 - Flutter (desktop)
 - Python 3.8+

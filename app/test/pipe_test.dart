@@ -87,7 +87,7 @@ void main() {
     final out = '${tmp.path}/720.mp4';
     final p = await plan(out, {'resolution': '720p'});
     final w = p['width'] as int, h = p['height'] as int;
-    expect([w, h], [1280, 720]);
+    expect([w, h], [960, 720]); // 4:3 source keeps its shape
 
     await pipeFrames(
       argv: [for (final a in p['argv'] as List) '$a'],
@@ -98,7 +98,7 @@ void main() {
       frame: (i) async => marker(i, w, h),
     );
     final info = await bridge.call('probe_video', {'path': out});
-    expect([info['width'], info['height']], [1280, 720]);
+    expect([info['width'], info['height']], [960, 720]);
   });
 
   test('cancelling stops early and removes the partial file', () async {

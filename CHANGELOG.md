@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 - unreleased
+
+- Synchronized playback of video and MF4 signal data, with timestamp offset adjustment.
+- Dashboard widgets: chart, bar, indicator, text, g-force, course and rotation.
+- Video export with rendered overlays, hardware-accelerated where available, and screenshots.
+- Widget layouts saved and loaded as `.cfg` projects.
+- Installers for macOS (Apple Silicon), Windows (x64) and Linux (x86_64, arm64) with in-app updates.
+- Fixed: the export reported its final progress step twice.
+
 ## 0.0.1 - 2026-12-08
 
 - First public release of TraceOverlay.

@@ -196,6 +196,7 @@ Future<void> pipeFrames({
   // One frame renders while FFmpeg encodes the one before: in lockstep each
   // side sat idle while the other worked. Never more than two in flight.
   Future<Uint8List>? next = total > 0 ? frame(0) : null;
+  var sent = 0;
   try {
     for (var i = 0; i < total; i++) {
       final bytes = await next!;
@@ -210,7 +211,7 @@ Future<void> pipeFrames({
       // is handed, and a 1080p export is ~8 MB a frame, so a few thousand
       // frames of raw video would sit in memory waiting for FFmpeg.
       await proc.stdin.flush();
-      onProgress(ExportProgress(i + 1, total, clock.elapsed));
+      onProgress(ExportProgress(++sent, total, clock.elapsed));
     }
     await proc.stdin.close();
   } on ExportCancelled {
@@ -229,7 +230,8 @@ Future<void> pipeFrames({
 
   final code = await proc.exitCode;
   if (code == 0) {
-    onProgress(ExportProgress(total, total, clock.elapsed));
+    // FFmpeg may stop reading early; finish the bar only if it did.
+    if (sent < total) onProgress(ExportProgress(total, total, clock.elapsed));
   } else {
     await logDone;
     await discardFile(outputPath);
