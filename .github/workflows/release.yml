@@ -58,8 +58,30 @@ jobs:
         run: |
           choco install -y --no-progress innosetup
           echo "${env:ProgramFiles(x86)}\Inno Setup 6" >> $env:GITHUB_PATH
+      # Developer ID signing + notarization. Without the secrets the build is
+      # ad-hoc signed. Secrets: MACOS_CERT_P12 (base64 .p12), MACOS_CERT_PASSWORD,
+      # APPLE_API_KEY (.p8 text), APPLE_API_KEY_ID, APPLE_API_ISSUER.
+      - if: runner.os == 'macOS' && env.MACOS_CERT_P12 != ''
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          kc="$RUNNER_TEMP/build.keychain"; pw="$(uuidgen)"
+          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$pw" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$pw" "$kc"
+          security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$kc"
+          security set-key-partition-list -S apple-tool:,apple: -k "$pw" "$kc"
+          security list-keychains -d user -s "$kc" login.keychain
+          rm "$RUNNER_TEMP/cert.p12"
+          echo "MACOS_SIGN_IDENTITY=Developer ID Application" >> "$GITHUB_ENV"
       - run: python -m pip install -r requirements.txt pyinstaller imageio-ffmpeg
-      - run: python ci/package.py "${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}"
+      - env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: python ci/package.py "${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}"
       - uses: actions/upload-artifact@v4
         with: {name: "${{ matrix.os }}", path: "dist/*", if-no-files-found: error}
   release:

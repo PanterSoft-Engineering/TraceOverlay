@@ -99,13 +99,54 @@ def flutter(target: str, version: str):
         cwd=APP, shell=sys.platform == "win32")  # flutter is a .bat there
 
 
+def macho_files(root: Path) -> list[Path]:
+    out = []
+    for p in root.rglob("*"):
+        if p.is_file() and not p.is_symlink():
+            kind = subprocess.run(["file", "-b", str(p)], capture_output=True,
+                                  text=True).stdout
+            if "Mach-O" in kind:
+                out.append(p)
+    return out
+
+
+def sign_macos(app: Path, identity: str):
+    """Developer ID signing, inside-out: every binary, then bundles, then the app."""
+    ent = ROOT / "ci" / "macos.entitlements"
+    def sign(p: Path):
+        run("codesign", "--force", "--timestamp", "--options", "runtime",
+            "--entitlements", ent, "--sign", identity, p)
+    for p in sorted(macho_files(app), key=lambda p: -len(p.parts)):
+        sign(p)
+    bundles = [p for p in app.rglob("*") if p.is_dir() and not p.is_symlink()
+               and p.suffix in (".framework", ".xpc", ".app")]
+    for p in sorted(bundles, key=lambda p: -len(p.parts)):
+        sign(p)
+    sign(app)
+    run("codesign", "--verify", "--deep", "--strict", "--verbose=2", app)
+
+
+def notarize(dmg: Path):
+    """App Store Connect API key auth; APPLE_API_KEY holds the .p8 text."""
+    key = BUILD / "AuthKey.p8"
+    key.write_text(os.environ["APPLE_API_KEY"])
+    run("xcrun", "notarytool", "submit", dmg, "--wait",
+        "--key", key, "--key-id", os.environ["APPLE_API_KEY_ID"],
+        "--issuer", os.environ["APPLE_API_ISSUER"])
+    run("xcrun", "stapler", "staple", dmg)
+
+
 def package_macos(bridge: Path, out: Path):
     app = APP / "build/macos/Build/Products/Release" / f"{NAME}.app"
     replace_tree(bridge, app / "Contents/Resources/bridge")
-    # ponytail: ad-hoc signature, enough for Apple Silicon to run it. A
-    # browser-downloaded DMG still trips Gatekeeper (right-click -> Open);
-    # Developer ID signing + notarization fixes that once there is an account.
-    run("codesign", "--force", "--deep", "--sign", "-", app)
+    # CI sets MACOS_SIGN_IDENTITY (e.g. "Developer ID Application") plus the
+    # APPLE_* notarization secrets. Without them: ad-hoc signature, enough for
+    # Apple Silicon to run it, but Gatekeeper warns on a downloaded DMG.
+    identity = os.environ.get("MACOS_SIGN_IDENTITY")
+    if identity:
+        sign_macos(app, identity)
+    else:
+        run("codesign", "--force", "--deep", "--sign", "-", app)
     stage = BUILD / "dmg"
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
@@ -113,6 +154,12 @@ def package_macos(bridge: Path, out: Path):
     (stage / "Applications").symlink_to("/Applications")
     run("hdiutil", "create", "-volname", NAME, "-srcfolder", stage,
         "-format", "UDZO", "-ov", out)
+    if identity:
+        run("codesign", "--force", "--timestamp", "--sign", identity, out)
+        try:
+            notarize(out)
+        finally:
+            (BUILD / "AuthKey.p8").unlink(missing_ok=True)
 
 
 def package_windows(bridge: Path, out: Path, version: str):
