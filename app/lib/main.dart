@@ -11,6 +11,7 @@ import 'export.dart';
 import 'dialogs/export_progress.dart';
 import 'dialogs/export_range.dart';
 import 'dialogs/preferences.dart';
+import 'dialogs/code_trust.dart';
 import 'dialogs/widget_config.dart';
 import 'dialogs/widget_manage.dart';
 import 'dialogs/widget_transfer.dart';
@@ -201,11 +202,13 @@ class _MainWindowState extends State<MainWindow> {
     );
     if (f == null || _state.bridge == null) return;
     final cfg = await _state.bridge!.loadConfig(f.path);
-
-    _state.setWidgets([
+    final widgets = [
       for (final w in cfg['widgets'] as List)
         WidgetSpec.fromConfig((w as Map).cast<String, dynamic>()),
-    ]);
+    ];
+    if (!mounted || !await allowCode(context, widgets, f.name)) return;
+
+    _state.setWidgets(widgets);
     _state.timestampOffset = (cfg['timestamp_offset'] as num).toDouble();
 
     final video = cfg['video_path'] as String;
@@ -458,6 +461,9 @@ class _MainWindowState extends State<MainWindow> {
       final result = WidgetTransfer.parse(await File(f.path).readAsString(), {
         for (final t in _state.types) t.name,
       }, _state.uniqueId);
+      if (!mounted || !await allowCode(context, result.widgets, f.name)) {
+        return;
+      }
       for (final w in result.widgets) {
         _state.addWidget(w);
       }
@@ -495,6 +501,7 @@ class _MainWindowState extends State<MainWindow> {
       for (final raw in cfg['widgets'] as List)
         WidgetSpec.fromConfig((raw as Map).cast<String, dynamic>())
     ];
+    if (!mounted || !await allowCode(context, incoming, f.name)) return;
     final clashes =
         incoming.where((w) => _state.widgets.any((e) => e.id == w.id)).length;
     var overwrite = false;

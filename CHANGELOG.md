@@ -8,6 +8,9 @@
 - Widget layouts saved and loaded as `.cfg` projects.
 - Installers for macOS (Apple Silicon), Windows (x64) and Linux (x86_64, arm64) with in-app updates.
 - Fixed: the export reported its final progress step twice.
+- Opening a `.cfg` or layout file that contains Python code asks before running it.
+- In-app updates check each download against the release's `SHA256SUMS`.
+- Fixed: a rotated video reported its size sideways with OpenCV 4.14.
 
 ## 0.0.1 - 2026-12-08
 

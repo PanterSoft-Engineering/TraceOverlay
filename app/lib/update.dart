@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:ffi' show Abi;
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 /// Set by CI (`--dart-define`); empty in dev builds, which never update.
 const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
 const _feed = String.fromEnvironment('UPDATE_URL');
@@ -47,6 +49,16 @@ Future<String?> checkForUpdate() async {
   }
 }
 
+/// The SHA-256 that [sums] (`sha256sum` output, as the release job writes
+/// SHA256SUMS) lists for [asset], or null when it lists none.
+String? expectedSha256(String sums, String asset) {
+  for (final line in const LineSplitter().convert(sums)) {
+    final m = RegExp(r'^([0-9a-fA-F]{64}) [ *](.+)$').firstMatch(line.trim());
+    if (m != null && m[2] == asset) return m[1]!.toLowerCase();
+  }
+  return null;
+}
+
 /// Downloads [version]'s installer, installs it and restarts into it.
 ///
 /// Windows runs the Inno Setup installer, which relaunches the app itself.
@@ -64,6 +76,11 @@ Future<void> installUpdate(String version, void Function(double) onProgress) asy
 
   final client = HttpClient();
   try {
+    // Fail closed: a release without a checksum for this asset installs nothing.
+    final sumsRes = await (await client.getUrl(Uri.parse('$_feed/download/v$version/SHA256SUMS'))).close();
+    if (sumsRes.statusCode != 200) throw HttpException('SHA256SUMS: HTTP ${sumsRes.statusCode}');
+    final want = expectedSha256(await sumsRes.transform(utf8.decoder).join(), updateAsset!);
+    if (want == null) throw StateError('SHA256SUMS lists no $updateAsset');
     final res = await (await client.getUrl(Uri.parse('$_feed/download/v$version/$updateAsset'))).close();
     if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
     final sink = file.openWrite();
@@ -74,6 +91,11 @@ Future<void> installUpdate(String version, void Function(double) onProgress) asy
       if (res.contentLength > 0) onProgress(got / res.contentLength);
     }
     await sink.close();
+    final got256 = (await sha256.bind(file.openRead()).first).toString();
+    if (got256 != want) {
+      await file.delete();
+      throw StateError('$updateAsset: checksum mismatch, update not installed');
+    }
   } finally {
     client.close();
   }

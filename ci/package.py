@@ -16,6 +16,7 @@ pip-installed or downloaded here.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import platform
 import shutil
@@ -30,6 +31,12 @@ APP = ROOT / "app"
 BUILD = ROOT / "build" / "release"
 DIST = ROOT / "dist"
 NAME = "TraceOverlay"
+# Update both together: the digests are the release's own asset digests.
+LINUXDEPLOY = "1-alpha-20251107-1"
+LINUXDEPLOY_SHA256 = {
+    "x86_64": "c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d",
+    "aarch64": "620095110d693282b8ebeb244a95b5e911cf8f65f76c88b4b47d16ae6346fcff",
+}
 
 
 def arch() -> str:
@@ -190,8 +197,13 @@ def package_linux(bridge: Path, out: Path):
     if not tool.exists():
         urllib.request.urlretrieve(
             "https://github.com/linuxdeploy/linuxdeploy/releases/download/"
-            f"continuous/{tool.name}", tool)
+            f"{LINUXDEPLOY}/{tool.name}", tool)
         tool.chmod(0o755)
+    # Pinned and hashed: it ends up inside every AppImage we ship.
+    digest = hashlib.sha256(tool.read_bytes()).hexdigest()
+    if digest != LINUXDEPLOY_SHA256[platform.machine()]:
+        tool.unlink()
+        sys.exit(f"{tool.name}: sha256 {digest} does not match the pinned one")
     run(tool, "--appdir", appdir,
         "--executable", appdir / "usr/bin/trace_overlay",
         *[a for so in (appdir / "usr/bin/lib").glob("*.so")

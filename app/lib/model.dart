@@ -61,6 +61,17 @@ class WidgetSpec {
 
   double rx, ry;
 
+  /// True when loading this widget would run Python code.
+  bool get hasCode =>
+      code.trim().isNotEmpty || fieldCode.values.any((c) => c.trim().isNotEmpty);
+
+  /// Strips all processing code, for a file the user does not trust.
+  void dropCode() {
+    code = '';
+    fieldCode.clear();
+    fieldOutput.clear();
+  }
+
   Map<String, dynamic> toConfig() => {
         'widget_id': id,
         'widget_type': type,
