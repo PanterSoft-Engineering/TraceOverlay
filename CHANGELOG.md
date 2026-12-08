@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 2026-12-08
+
+- macOS: the app is signed with a Developer ID and notarized by Apple, so it opens without a security warning.
+
 ## 1.0.0 - 2026-12-08
 
 - Synchronized playback of video and MF4 signal data, with timestamp offset adjustment.
