@@ -234,7 +234,7 @@ def test_course_path_returns_normalised_points():
     # The widget scales these by its own size, so they must be a unit square.
     assert xs.min() >= -0.01 and xs.max() <= 1.01
     assert ys.min() >= -0.01 and ys.max() <= 1.01
-    assert xs.ptp() > 0.5 and ys.ptp() > 0.5, "track collapsed to a point"
+    assert np.ptp(xs) > 0.5 and np.ptp(ys) > 0.5, "track collapsed to a point"
 
 
 def test_course_path_timestamps_line_up_with_the_points():
@@ -399,8 +399,12 @@ def test_probe_video_reports_a_rotated_clip_upright(tmp_path):
     flat, src = str(tmp_path / "flat.mp4"), str(tmp_path / "rot.mp4")
     subprocess.run([FFMPEG, "-v", "error", "-f", "lavfi", "-i",
                     "color=black:s=320x240:d=0.2", flat], check=True)
-    subprocess.run([FFMPEG, "-v", "error", "-display_rotation", "90",
-                    "-i", flat, "-c", "copy", src], check=True)
+    # -display_rotation needs ffmpeg >= 6; older ffmpeg (Ubuntu 22.04 CI)
+    # writes the same display matrix from the "rotate" stream tag.
+    if subprocess.run([FFMPEG, "-v", "error", "-display_rotation", "90",
+                       "-i", flat, "-c", "copy", src]).returncode != 0:
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", flat, "-c", "copy",
+                        "-metadata:s:v:0", "rotate=90", src], check=True)
     info = call("probe_video", path=src)["result"]
     assert (info["width"], info["height"]) == (240, 320)
 
@@ -648,7 +652,7 @@ def test_course_path_fits_the_whole_track_by_default():
     assert xs.min() >= -1e-6 and xs.max() <= 1 + 1e-6
     assert ys.min() >= -1e-6 and ys.max() <= 1 + 1e-6
     # ...and it fills the box, rather than fitting by shrinking to a dot.
-    assert xs.ptp() > 0.99 and ys.ptp() > 0.99
+    assert np.ptp(xs) > 0.99 and np.ptp(ys) > 0.99
 
 
 def test_course_zoom_percent_zooms_about_the_centre():
@@ -658,7 +662,7 @@ def test_course_zoom_percent_zooms_about_the_centre():
         res = call("course_path", lat_signal="LAT", lon_signal="LON",
                    downsample_factor=1, zoom_percent=zoom)["result"]
         xs = np.frombuffer(bytes(res["x"]), np.float32)
-        return xs.ptp()
+        return np.ptp(xs)
 
     assert spread(100) == pytest.approx(1.0, abs=1e-3)
     assert spread(50) == pytest.approx(2.0, abs=1e-2), "50 % shows half the box"
@@ -672,7 +676,7 @@ def test_course_zoom_percent_is_clamped():
     def spread(zoom):
         res = call("course_path", lat_signal="LAT", lon_signal="LON",
                    downsample_factor=1, zoom_percent=zoom)["result"]
-        return np.frombuffer(bytes(res["x"]), np.float32).ptp()
+        return np.ptp(np.frombuffer(bytes(res["x"]), np.float32))
 
     assert spread(0) == pytest.approx(spread(1))
     assert spread(-10) == pytest.approx(spread(1))
@@ -709,7 +713,7 @@ def test_course_path_drops_samples_with_no_gps_fix():
     xs = np.frombuffer(bytes(res["x"]), np.float32)
     ys = np.frombuffer(bytes(res["y"]), np.float32)
     assert xs.min() >= -1e-6 and xs.max() <= 1 + 1e-6
-    assert xs.ptp() > 0.99 and ys.ptp() > 0.99
+    assert np.ptp(xs) > 0.99 and np.ptp(ys) > 0.99
 
 
 def test_course_path_drops_impossible_coordinates():
@@ -801,8 +805,8 @@ def test_course_path_fits_a_real_gps_channel_with_dropouts():
                lon_signal="GPS_Longitude", zoom_percent=100)["result"]
     xs = np.frombuffer(bytes(res["x"]), np.float32)
     ys = np.frombuffer(bytes(res["y"]), np.float32)
-    assert xs.ptp() == pytest.approx(1.0, abs=1e-3)
-    assert ys.ptp() == pytest.approx(1.0, abs=1e-3)
+    assert np.ptp(xs) == pytest.approx(1.0, abs=1e-3)
+    assert np.ptp(ys) == pytest.approx(1.0, abs=1e-3)
     assert xs.min() >= -1e-6 and xs.max() <= 1 + 1e-6
 
 
@@ -840,7 +844,7 @@ def test_a_stray_fix_does_not_collapse_the_course():
     xs, ys, count = _projected()
     assert count == 388, "the strays should be gone"
     # ...and the track fills the widget rather than hiding in a corner.
-    assert xs.ptp() > 0.99 and ys.ptp() > 0.99
+    assert np.ptp(xs) > 0.99 and np.ptp(ys) > 0.99
     assert np.hypot(np.diff(xs), np.diff(ys)).max() < 0.1
 
 
