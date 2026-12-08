@@ -26,9 +26,8 @@ Installers are on the [Releases page](https://github.com/PanterSoft-Engineering/
 | Windows (x64) | `TraceOverlay-windows-x64-setup.exe` |
 | Linux (x86_64 / arm64) | `TraceOverlay-linux-*.AppImage` |
 
-The builds are not signed with a developer certificate, so the system warns on first start:
+The macOS build is signed and notarized by Apple. The Windows build is not signed with a certificate, so the system warns on first start:
 
-- **macOS:** drag the app to Applications and open it once. Then allow it under System Settings → Privacy & Security → Open Anyway.
 - **Windows:** in the SmartScreen dialog, click More info → Run anyway.
 - **Linux:** run `chmod +x TraceOverlay-*.AppImage` before starting it.
 
