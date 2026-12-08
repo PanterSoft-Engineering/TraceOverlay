@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 - unreleased
+## 1.0.0 - 2026-12-08
 
 - Synchronized playback of video and MF4 signal data, with timestamp offset adjustment.
 - Dashboard widgets: chart, bar, indicator, text, g-force, course and rotation.
