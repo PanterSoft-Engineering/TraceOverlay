@@ -25,7 +25,7 @@ void main() {
       home: Scaffold(body: TransportBar(playback: playback)),
     ));
     final handles = find.byWidgetPredicate(
-        (w) => w is Tooltip && (w.message ?? '').contains('Ziehen'));
+        (w) => w is Tooltip && (w.message ?? '').contains('drag'));
     expect(handles, findsNWidgets(2));
     await tester.drag(handles.first, const Offset(40, 0));
     expect(state.exportIn, greaterThan(2));

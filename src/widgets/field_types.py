@@ -56,6 +56,8 @@ class FieldDef:
     max_val: float | None = None
     step: float | None = None
     options: list[str] = field(default_factory=list)
+    # English display text per option; the option itself is what configs store.
+    option_labels: list[str] = field(default_factory=list)
     group: str | None = None
     description: str = ""
     required: bool = False
@@ -124,11 +126,13 @@ def text_field(name: str, label: str, default: str = "", *,
 
 
 def combo_field(name: str, label: str, options: list[str], default: str = "", *,
-                group: str | None = None, description: str = "") -> FieldDef:
+                group: str | None = None, description: str = "",
+                option_labels: list[str] | None = None) -> FieldDef:
     """Kurzform für ein Auswahl-Feld."""
     return FieldDef(
         name=name, field_type='combo', label=label, default=default or (options[0] if options else ""),
-        options=options, group=group, description=description,
+        options=options, option_labels=option_labels or [], group=group,
+        description=description,
     )
 
 

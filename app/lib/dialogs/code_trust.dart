@@ -17,28 +17,22 @@ Future<bool> allowCode(
     context: context,
     barrierDismissible: false,
     builder: (context) => AlertDialog(
-      title: Text(tr('Datei enthält Code', 'File contains code')),
+      title: Text(tr('File contains code')),
       content: Text(
-        tr(
-          '$file enthält Python-Code in $n Widgets. Er läuft mit deinen '
-              'Rechten auf diesem Rechner. Nur ausführen, wenn du der '
-              'Quelle vertraust.',
-          '$file contains Python code in $n widgets. It runs with your '
-              'rights on this computer. Only run it if you trust the source.',
-        ),
+        tr('{file} contains Python code in {n} widgets. It runs with your rights on this computer. Only run it if you trust the source.', {'file': file, 'n': n}),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(tr('Abbrechen', 'Cancel')),
+          child: Text(tr('Cancel')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, 'drop'),
-          child: Text(tr('Ohne Code laden', 'Load without code')),
+          child: Text(tr('Load without code')),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, 'run'),
-          child: Text(tr('Code ausführen', 'Run code')),
+          child: Text(tr('Run code')),
         ),
       ],
     ),

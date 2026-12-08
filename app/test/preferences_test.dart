@@ -63,12 +63,12 @@ void main() {
         (tester) async {
       await openPrefs(tester, tab: 'Nonexistent', edit: (t) async {});
       expect(tester.takeException(), isNull);
-      expect(find.text('Darstellung'), findsOneWidget);
+      expect(find.text('Display'), findsOneWidget);
     });
 
     testWidgets('cancel returns nothing, so nothing is saved', (tester) async {
       final saved = await openPrefs(tester, edit: (t) async {
-        await t.tap(find.text('Abbrechen'));
+        await t.tap(find.text('Cancel'));
         await t.pumpAndSettle();
       });
       expect(saved, isNull);
@@ -78,9 +78,9 @@ void main() {
       final saved = await openPrefs(tester, edit: (t) async {
         await t.tap(find.byType(DropdownButtonFormField<String>).first);
         await t.pumpAndSettle();
-        await t.tap(find.text('Hell').last);
+        await t.tap(find.text('Light').last);
         await t.pumpAndSettle();
-        await t.tap(find.text('Übernehmen'));
+        await t.tap(find.text('Apply'));
         await t.pumpAndSettle();
       });
       expect(saved!['theme'], 'light');
@@ -91,20 +91,20 @@ void main() {
 
     testWidgets('the interface language is chosen under Allgemein',
         (tester) async {
-      final saved = await openPrefs(tester, tab: 'Allgemein', edit: (t) async {
-        await t.tap(find.text('Deutsch'));
+      final saved = await openPrefs(tester, tab: 'General', edit: (t) async {
+        await t.tap(find.text('English'));
         await t.pumpAndSettle();
-        await t.tap(find.text('English').last);
+        await t.tap(find.text('Deutsch').last);
         await t.pumpAndSettle();
-        await t.tap(find.text('Übernehmen'));
+        await t.tap(find.text('Apply'));
         await t.pumpAndSettle();
       });
-      expect(saved!['language'], 'en');
+      expect(saved!['language'], 'de');
     });
 
     testWidgets('the English UI labels the dialog in English', (tester) async {
       uiLanguage = 'en';
-      addTearDown(() => uiLanguage = 'de');
+      addTearDown(() => uiLanguage = 'en');
       await openPrefs(tester, edit: (t) async {});
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Appearance'), findsOneWidget);
@@ -137,9 +137,9 @@ void main() {
         tester,
         settings: {'theme': 'light', 'codec': 'h265', 'max_recent_files': 3},
         edit: (t) async {
-          await t.tap(find.text('Zurücksetzen'));
+          await t.tap(find.text('Reset'));
           await t.pumpAndSettle();
-          await t.tap(find.text('Übernehmen'));
+          await t.tap(find.text('Apply'));
           await t.pumpAndSettle();
         },
       );
@@ -149,7 +149,7 @@ void main() {
     testWidgets('recent lists show entries and can be emptied', (tester) async {
       final saved = await openPrefs(
         tester,
-        tab: 'Zuletzt verwendet',
+        tab: 'Recent',
         settings: {
           'recent_video': ['/a.mp4', '/b.mp4'],
           'recent_mf4': ['/d.mf4'],
@@ -157,9 +157,9 @@ void main() {
         edit: (t) async {
           expect(find.text('/a.mp4'), findsOneWidget);
           expect(find.text('/d.mf4'), findsOneWidget);
-          await t.tap(find.widgetWithText(TextButton, 'Liste leeren').first);
+          await t.tap(find.widgetWithText(TextButton, 'Clear list').first);
           await t.pumpAndSettle();
-          await t.tap(find.text('Übernehmen'));
+          await t.tap(find.text('Apply'));
           await t.pumpAndSettle();
         },
       );
@@ -169,10 +169,10 @@ void main() {
 
     testWidgets('an empty recent list disables its clear button',
         (tester) async {
-      await openPrefs(tester, tab: 'Zuletzt verwendet', edit: (t) async {});
-      expect(find.text('Keine Einträge'), findsWidgets);
+      await openPrefs(tester, tab: 'Recent', edit: (t) async {});
+      expect(find.text('No entries'), findsWidgets);
       final buttons = tester.widgetList<TextButton>(
-          find.widgetWithText(TextButton, 'Liste leeren'));
+          find.widgetWithText(TextButton, 'Clear list'));
       expect(buttons, isNotEmpty);
       expect(buttons.every((b) => b.onPressed == null), isTrue);
     });
@@ -223,7 +223,7 @@ void main() {
       tester.view.physicalSize = const Size(1200, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
-      addTearDown(() => uiLanguage = 'de');
+      addTearDown(() => uiLanguage = 'en');
       await tester.pumpWidget(TraceOverlayApp(
           state: state, playback: VideoPlayback.detached(state)));
       await tester.pump();
@@ -244,26 +244,24 @@ void main() {
     testWidgets('a status set before the switch is re-translated',
         (tester) async {
       final state = await pumpApp(tester);
-      state.setStatus(() => tr('Konfiguration geladen: a.cfg',
-          'Configuration loaded: a.cfg'));
-      await tester.pump();
-      expect(find.text('Konfiguration geladen: a.cfg'), findsOneWidget);
-      await state.applySettings({...state.settings, 'language': 'en'});
+      state.setStatus(
+          () => tr('Configuration loaded: {name}', {'name': 'a.cfg'}));
       await tester.pump();
       expect(find.text('Configuration loaded: a.cfg'), findsOneWidget);
+      await state.applySettings({...state.settings, 'language': 'de'});
+      await tester.pump();
+      expect(find.text('Konfiguration geladen: a.cfg'), findsOneWidget);
     });
 
     testWidgets('Sprache switches app text and Flutter\'s own strings',
         (tester) async {
       final state = await pumpApp(tester);
-      expect(find.text('Keine Datei geladen'), findsOneWidget);
-      await state.applySettings({...state.settings, 'language': 'en'});
-      await tester.pump();
       expect(find.text('No file loaded'), findsOneWidget);
       final context = tester.element(find.byType(Scaffold).first);
       expect(MaterialLocalizations.of(context).copyButtonLabel, 'Copy');
       await state.applySettings({...state.settings, 'language': 'de'});
       await tester.pump();
+      expect(find.text('Keine Datei geladen'), findsOneWidget);
       expect(MaterialLocalizations.of(context).copyButtonLabel, 'Kopieren');
     });
   });

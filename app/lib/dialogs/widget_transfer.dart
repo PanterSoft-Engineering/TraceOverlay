@@ -88,14 +88,14 @@ class PresetDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SimpleDialog(
-      title: Text(tr('Preset laden', 'Load Preset')),
+      title: Text(tr('Load Preset')),
       children: [
         SizedBox(
           width: 520,
           height: 420,
           child: presets.isEmpty
               ? Center(
-                  child: Text(tr('Keine Presets gefunden', 'No presets found')))
+                  child: Text(tr('No presets found')))
               : ListView(children: [
                   for (final p in presets)
                     ListTile(
@@ -105,8 +105,7 @@ class PresetDialog extends StatelessWidget {
                         p.description,
                         '${p.widgets.length} Widgets',
                         if (unassignedSignals(p.widgets) > 0)
-                          tr('${unassignedSignals(p.widgets)} Signale offen',
-                              '${unassignedSignals(p.widgets)} signals open'),
+                          tr('{unassignedSignals} signals open', {'unassignedSignals': unassignedSignals(p.widgets)}),
                       ].where((s) => s.isNotEmpty).join('  ·  ')),
                       onTap: () => Navigator.pop(context, p),
                     ),

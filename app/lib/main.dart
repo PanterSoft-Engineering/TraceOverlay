@@ -25,9 +25,10 @@ import 'theme.dart';
 import 'update.dart';
 import 'video.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  await loadCatalogs();
   runApp(const TraceOverlayApp());
 }
 
@@ -62,14 +63,16 @@ class _TraceOverlayAppState extends State<TraceOverlayApp> {
   // fixed.
   @override
   Widget build(BuildContext context) {
-    uiLanguage = _state.settings['language'] as String? ?? 'de';
+    final lang = _state.settings['language'] as String? ?? 'en';
+    // A setting for a catalog that is gone falls back to English.
+    uiLanguage = languages.containsKey(lang) ? lang : 'en';
     return ExcludeSemantics(
       excluding: Platform.isWindows,
       child: MaterialApp(
         title: 'TraceOverlay',
         // Flutter's own strings (text field menus, tooltips) follow suit.
         locale: Locale(uiLanguage),
-        supportedLocales: const [Locale('de'), Locale('en')],
+        supportedLocales: [for (final code in languages.keys) Locale(code)],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         debugShowCheckedModeBanner: false,
         theme: themeFor(_state.settings['theme'] as String? ?? 'dark'),
@@ -152,7 +155,7 @@ class _MainWindowState extends State<MainWindow> {
       await _state.openMf4(f.path);
       await _state.remember('mf4', f.path);
     } catch (e) {
-      _alert(tr('MF4 konnte nicht geladen werden', 'Could not load MF4'), '$e');
+      _alert(tr('Could not load MF4'), '$e');
     }
   }
 
@@ -188,14 +191,14 @@ class _MainWindowState extends State<MainWindow> {
     });
     _state.configPath = path;
     await _state.remember('config', path);
-    _state.setStatus(() => tr('Konfiguration gespeichert', 'Configuration saved'));
+    _state.setStatus(() => tr('Configuration saved'));
   }
 
   Future<void> _loadConfig() async {
     final f = await openFile(
       acceptedTypeGroups: [
         XTypeGroup(
-          label: tr('Konfiguration', 'Configuration'),
+          label: tr('Configuration'),
           extensions: const ['cfg'],
         ),
       ],
@@ -218,10 +221,7 @@ class _MainWindowState extends State<MainWindow> {
         await _playback.open(video);
       } else {
         _alert(
-          tr(
-            'Video aus der Konfiguration fehlt',
-            'Video from configuration is missing',
-          ),
+          tr('Video from configuration is missing'),
           video,
         );
       }
@@ -237,10 +237,7 @@ class _MainWindowState extends State<MainWindow> {
         await _state.openMf4(mf4);
       } catch (e) {
         _alert(
-          tr(
-            'MF4 aus der Konfiguration fehlt',
-            'MF4 from configuration is missing',
-          ),
+          tr('MF4 from configuration is missing'),
           '$mf4\n\n$e',
         );
       }
@@ -248,15 +245,15 @@ class _MainWindowState extends State<MainWindow> {
     _state.configPath = f.path;
     await _state.remember('config', f.path);
     _state.setStatus(
-      () => tr('Konfiguration geladen: ${f.name}', 'Configuration loaded: ${f.name}'),
+      () => tr('Configuration loaded: {name}', {'name': f.name}),
     );
   }
 
   Future<void> _exportVideo() async {
     if (_state.videoPath.isEmpty || _state.bridge == null) {
       _alert(
-        tr('Kein Video', 'No video'),
-        tr('Zuerst ein Video laden.', 'Load a video first.'),
+        tr('No video'),
+        tr('Load a video first.'),
       );
       return;
     }
@@ -307,13 +304,13 @@ class _MainWindowState extends State<MainWindow> {
         end: range.$2,
       );
       if (mounted) Navigator.of(context, rootNavigator: true).pop();
-      _state.setStatus(() => tr('Export fertig: $path', 'Export finished: $path'));
+      _state.setStatus(() => tr('Export finished: {path}', {'path': path}));
     } on ExportCancelled {
       if (mounted) Navigator.of(context, rootNavigator: true).pop();
-      _state.setStatus(() => tr('Export abgebrochen', 'Export cancelled'));
+      _state.setStatus(() => tr('Export cancelled'));
     } catch (e) {
       if (mounted) Navigator.of(context, rootNavigator: true).pop();
-      _alert(tr('Export fehlgeschlagen', 'Export failed'), '$e');
+      _alert(tr('Export failed'), '$e');
     } finally {
       progress.dispose();
     }
@@ -322,8 +319,8 @@ class _MainWindowState extends State<MainWindow> {
   Future<void> _exportScreenshot() async {
     if (_state.videoPath.isEmpty || _state.bridge == null) {
       _alert(
-        tr('Kein Video', 'No video'),
-        tr('Zuerst ein Video laden.', 'Load a video first.'),
+        tr('No video'),
+        tr('Load a video first.'),
       );
       return;
     }
@@ -331,7 +328,7 @@ class _MainWindowState extends State<MainWindow> {
     final loc = await getSaveLocation(
       suggestedName: 'screenshot.${fmt == 'jpeg' ? 'jpg' : fmt}',
       acceptedTypeGroups: [
-        XTypeGroup(label: tr('Bild', 'Image'), extensions: [fmt]),
+        XTypeGroup(label: tr('Image'), extensions: [fmt]),
       ],
     );
     if (loc == null) return;
@@ -350,10 +347,10 @@ class _MainWindowState extends State<MainWindow> {
         size: size,
       );
       _state.setStatus(
-        () => tr('Screenshot gespeichert: $written', 'Screenshot saved: $written'),
+        () => tr('Screenshot saved: {written}', {'written': written}),
       );
     } catch (e) {
-      _alert(tr('Screenshot fehlgeschlagen', 'Screenshot failed'), '$e');
+      _alert(tr('Screenshot failed'), '$e');
     }
   }
 
@@ -394,19 +391,13 @@ class _MainWindowState extends State<MainWindow> {
     if (chosen == null || !mounted) return;
     final open = PresetDialog.unassignedSignals(chosen.widgets);
     final ok = await _confirm(
-      tr('Preset „${chosen.name}" laden?', 'Load preset "${chosen.name}"?'),
+      tr('Load preset "{name}"?', {'name': chosen.name}),
       [
-        tr(
-          '${chosen.widgets.length} Widgets werden hinzugefügt.',
-          '${chosen.widgets.length} widgets will be added.',
-        ),
+        tr('{length} widgets will be added.', {'length': chosen.widgets.length}),
         if (open > 0)
-          tr(
-            '$open Signal-Zuordnungen müssen noch gesetzt werden.',
-            '$open signal assignments still need to be set.',
-          ),
+          tr('{open} signal assignments still need to be set.', {'open': open}),
       ].join('\n\n'),
-      tr('Laden', 'Load'),
+      tr('Load'),
     );
     if (ok != true) return;
     for (final w in chosen.widgets) {
@@ -421,10 +412,7 @@ class _MainWindowState extends State<MainWindow> {
       );
     }
     _state.setStatus(
-      () => tr(
-        '${chosen.widgets.length} Widgets aus „${chosen.name}" geladen',
-        '${chosen.widgets.length} widgets loaded from "${chosen.name}"',
-      ),
+      () => tr('{length} widgets loaded from "{name}"', {'length': chosen.widgets.length, 'name': chosen.name}),
     );
     setState(() => _screen = 1);
   }
@@ -432,8 +420,8 @@ class _MainWindowState extends State<MainWindow> {
   Future<void> _exportWidgets() async {
     if (_state.widgets.isEmpty) {
       _alert(
-        tr('Nichts zu exportieren', 'Nothing to export'),
-        tr('Es sind keine Widgets platziert.', 'No widgets are placed.'),
+        tr('Nothing to export'),
+        tr('No widgets are placed.'),
       );
       return;
     }
@@ -447,7 +435,7 @@ class _MainWindowState extends State<MainWindow> {
     await WidgetTransfer.write(
         withExtension(loc.path, const ['json']), _state.widgets);
     final n = _state.widgets.length;
-    _state.setStatus(() => tr('$n Widgets exportiert', '$n widgets exported'));
+    _state.setStatus(() => tr('{n} widgets exported', {'n': n}));
   }
 
   Future<void> _importWidgets() async {
@@ -468,20 +456,14 @@ class _MainWindowState extends State<MainWindow> {
         _state.addWidget(w);
       }
       _state.setStatus(
-        () => tr(
-              '${result.widgets.length} Widgets importiert',
-              '${result.widgets.length} widgets imported',
-            ) +
+        () => tr('{length} widgets imported', {'length': result.widgets.length}) +
             (result.skipped > 0
-                ? tr(
-                    ', ${result.skipped} übersprungen',
-                    ', ${result.skipped} skipped',
-                  )
+                ? tr(', {skipped} skipped', {'skipped': result.skipped})
                 : ''),
       );
       if (result.widgets.isNotEmpty) setState(() => _screen = 1);
     } catch (e) {
-      _alert(tr('Import fehlgeschlagen', 'Import failed'), '$e');
+      _alert(tr('Import failed'), '$e');
     }
   }
 
@@ -490,7 +472,7 @@ class _MainWindowState extends State<MainWindow> {
     final f = await openFile(
       acceptedTypeGroups: [
         XTypeGroup(
-          label: tr('Konfiguration', 'Configuration'),
+          label: tr('Configuration'),
           extensions: const ['cfg'],
         ),
       ],
@@ -511,28 +493,23 @@ class _MainWindowState extends State<MainWindow> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(
-            tr('Widgets bereits vorhanden', 'Widgets already exist'),
+            tr('Widgets already exist'),
           ),
           content: Text(
-            tr(
-              '$clashes Widgets haben dieselbe ID wie bereits '
-                  'platzierte. Überschreiben oder beide behalten?',
-              '$clashes widgets have the same ID as ones already placed. '
-                  'Overwrite or keep both?',
-            ),
+            tr('{clashes} widgets have the same ID as ones already placed. Overwrite or keep both?', {'clashes': clashes}),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(tr('Abbrechen', 'Cancel')),
+              child: Text(tr('Cancel')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, 'merge'),
-              child: Text(tr('Beide behalten', 'Keep both')),
+              child: Text(tr('Keep both')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, 'overwrite'),
-              child: Text(tr('Überschreiben', 'Overwrite')),
+              child: Text(tr('Overwrite')),
             ),
           ],
         ),
@@ -547,10 +524,7 @@ class _MainWindowState extends State<MainWindow> {
       n++;
     }
     _state.setStatus(
-      () => tr(
-        '$n Widgets aus ${f.name} übernommen',
-        '$n widgets transferred from ${f.name}',
-      ),
+      () => tr('{n} widgets transferred from {name}', {'n': n, 'name': f.name}),
     );
     if (n > 0) setState(() => _screen = 1);
   }
@@ -564,7 +538,7 @@ class _MainWindowState extends State<MainWindow> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(tr('Abbrechen', 'Cancel')),
+              child: Text(tr('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -582,12 +556,9 @@ class _MainWindowState extends State<MainWindow> {
   Future<void> _clearWidgets() async {
     if (_state.widgets.isEmpty) return;
     final ok = await _confirm(
-      tr('Alle Widgets entfernen?', 'Remove all widgets?'),
-      tr(
-        '${_state.widgets.length} Widgets werden gelöscht.',
-        '${_state.widgets.length} widgets will be deleted.',
-      ),
-      tr('Entfernen', 'Remove'),
+      tr('Remove all widgets?'),
+      tr('{length} widgets will be deleted.', {'length': _state.widgets.length}),
+      tr('Remove'),
     );
     if (ok == true) _state.clearWidgets();
   }
@@ -601,8 +572,8 @@ class _MainWindowState extends State<MainWindow> {
     if (latest == null) {
       if (!silent) {
         _alert(
-          tr('Keine Aktualisierung', 'No update available'),
-          tr('Installiert: $appVersion', 'Installed: $appVersion'),
+          tr('No update available'),
+          tr('Installed: {appVersion}', {'appVersion': appVersion}),
         );
       }
       return;
@@ -611,24 +582,19 @@ class _MainWindowState extends State<MainWindow> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          tr('Version $latest verfügbar', 'Version $latest available'),
+          tr('Version {latest} available', {'latest': latest}),
         ),
         content: Text(
-          tr(
-            'Installiert: $appVersion\n\n'
-                'Jetzt herunterladen, installieren und neu starten?',
-            'Installed: $appVersion\n\n'
-                'Download, install and restart now?',
-          ),
+          tr('Installed: {appVersion}\n\nDownload, install and restart now?', {'appVersion': appVersion}),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(tr('Später', 'Later')),
+            child: Text(tr('Later')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(tr('Aktualisieren', 'Update')),
+            child: Text(tr('Update')),
           ),
         ],
       ),
@@ -640,7 +606,7 @@ class _MainWindowState extends State<MainWindow> {
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         title: Text(
-          tr('Version $latest wird geladen…', 'Downloading version $latest…'),
+          tr('Downloading version {latest}…', {'latest': latest}),
         ),
         content: ValueListenableBuilder(
           valueListenable: progress,
@@ -653,7 +619,7 @@ class _MainWindowState extends State<MainWindow> {
     } catch (e) {
       if (!mounted) return;
       Navigator.pop(context);
-      _alert(tr('Aktualisierung fehlgeschlagen', 'Update failed'), '$e');
+      _alert(tr('Update failed'), '$e');
     }
   }
 
@@ -663,30 +629,29 @@ class _MainWindowState extends State<MainWindow> {
   /// accelerators are read from the menus, so the list cannot drift from them.
   void _showShortcuts() {
     final rows = <(String, String)>[
-      (tr('Leertaste', 'Space'), tr('Wiedergabe / Pause', 'Play / pause')),
-      ('← / →', tr('10 s zurück / vor', '10 s back / forward')),
-      ('↓ / ↑', tr('Ein Frame zurück / vor', 'One frame back / forward')),
-      ('M', tr('Marker setzen', 'Set marker')),
-      ('I / O', tr('Export-Start / -Ende setzen', 'Set export start / end')),
+      (tr('Space'), tr('Play / pause')),
+      ('← / →', tr('10 s back / forward')),
+      ('↓ / ↑', tr('One frame back / forward')),
+      ('M', tr('Set marker')),
+      ('I / O', tr('Set export start / end')),
       (
         moveModeKey,
-        tr('Verschiebe-Modus an/aus (einzeln tippen)',
-            'Toggle move mode (tap alone)'),
+        tr('Toggle move mode (tap alone)'),
       ),
       for (final a in _menus.values.expand((e) => e))
         if (a.key != null) (shortcutLabel(a.key!), a.label),
       (
         isMac ? '↩' : 'Enter',
-        tr('Hervorgehobene Schaltfläche im Dialog', 'Highlighted dialog button'),
+        tr('Highlighted dialog button'),
       ),
-      ('Esc', tr('Dialog schließen', 'Close dialog')),
+      ('Esc', tr('Close dialog')),
     ];
     final mono = Theme.of(context)
         .textTheme
         .bodyMedium
         ?.copyWith(fontFamily: 'monospace', fontWeight: FontWeight.w600);
     _show(
-      tr('Tastenkürzel', 'Keyboard Shortcuts'),
+      tr('Keyboard Shortcuts'),
       SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -728,49 +693,49 @@ class _MainWindowState extends State<MainWindow> {
   );
 
   Map<String, List<MenuAction>> get _menus => {
-    tr('Datei', 'File'): [
+    tr('File'): [
       item(
-        tr('Video laden', 'Load Video'),
+        tr('Load Video'),
         _loadVideo,
         key: cmd(LogicalKeyboardKey.keyO),
       ),
       item(
-        tr('MF4-Daten laden', 'Load MF4 Data'),
+        tr('Load MF4 Data'),
         _state.bridge == null ? null : _loadMf4,
         key: cmd(LogicalKeyboardKey.keyM),
       ),
       separator,
       item(
-        tr('Konfiguration speichern', 'Save Configuration'),
+        tr('Save Configuration'),
         _saveConfig,
         key: cmd(LogicalKeyboardKey.keyS),
       ),
       item(
-        tr('Konfiguration speichern unter…', 'Save Configuration As…'),
+        tr('Save Configuration As…'),
         _saveConfigAs,
         key: SingleActivator(LogicalKeyboardKey.keyS,
             meta: isMac, control: !isMac, shift: true),
       ),
-      item(tr('Konfiguration laden', 'Load Configuration'), _loadConfig),
+      item(tr('Load Configuration'), _loadConfig),
       separator,
       item(
-        tr('Video mit Overlay exportieren', 'Export Video with Overlay'),
+        tr('Export Video with Overlay'),
         _exportVideo,
       ),
       item(
-        tr('Screenshot exportieren', 'Export Screenshot'),
+        tr('Export Screenshot'),
         _exportScreenshot,
       ),
     ],
-    tr('Bearbeiten', 'Edit'): [
+    tr('Edit'): [
       item(
-        tr('Einstellungen…', 'Settings…'),
+        tr('Settings…'),
         () => _preferences(),
         key: cmd(LogicalKeyboardKey.comma),
       ),
-      item(tr('Export-Einstellungen…', 'Export Settings…'), _exportSettings),
+      item(tr('Export Settings…'), _exportSettings),
     ],
-    tr('Ansicht', 'View'): [
+    tr('View'): [
       item(
         'Sync Screen',
         () => setState(() => _screen = 0),
@@ -784,52 +749,49 @@ class _MainWindowState extends State<MainWindow> {
     ],
     'Widgets': [
       item(
-        tr('Widget hinzufügen', 'Add Widget'),
+        tr('Add Widget'),
         _state.types.isEmpty ? null : _addWidget,
       ),
       item(
-        tr('Preset laden', 'Load Preset'),
+        tr('Load Preset'),
         _state.bridge == null ? null : _loadPreset,
       ),
-      item(tr('Widgets verwalten', 'Manage Widgets'), _manageWidgets),
+      item(tr('Manage Widgets'), _manageWidgets),
       separator,
       item(
         _state.moveMode
-            ? tr('Verschiebe-Modus beenden', 'Exit Move Mode')
-            : tr('Widgets verschieben', 'Move Widgets'),
+            ? tr('Exit Move Mode')
+            : tr('Move Widgets'),
         () => _state.setMoveMode(!_state.moveMode),
         key: cmd(LogicalKeyboardKey.keyE),
       ),
       separator,
-      item(tr('Alle Widgets entfernen', 'Remove All Widgets'), _clearWidgets),
+      item(tr('Remove All Widgets'), _clearWidgets),
       separator,
       item(
-        tr('Widget-Konfiguration exportieren', 'Export Widget Configuration'),
+        tr('Export Widget Configuration'),
         _exportWidgets,
       ),
       item(
-        tr('Widget-Konfiguration importieren', 'Import Widget Configuration'),
+        tr('Import Widget Configuration'),
         _state.types.isEmpty ? null : _importWidgets,
       ),
       item(
-        tr(
-          'Widgets aus Konfiguration übernehmen',
-          'Transfer Widgets from Configuration',
-        ),
+        tr('Transfer Widgets from Configuration'),
         _state.bridge == null ? null : _transferWidgets,
       ),
     ],
-    tr('Wiedergabe', 'Playback'): [
+    tr('Playback'): [
       for (final pct in [25, 50, 75, 100, 125, 150, 175, 200])
         item(
           '$pct %${(_state.playbackRate * 100).round() == pct ? "  ✓" : ""}',
           () => _playback.setRate(pct / 100),
         ),
     ],
-    tr('Hilfe', 'Help'): [
-      item(tr('Tastenkürzel…', 'Keyboard Shortcuts…'), _showShortcuts),
+    tr('Help'): [
+      item(tr('Keyboard Shortcuts…'), _showShortcuts),
       item(
-        tr('Nach Updates suchen…', 'Check for Updates…'),
+        tr('Check for Updates…'),
         () => _checkForUpdate(),
       ),
     ],
@@ -901,7 +863,7 @@ class _StatusBar extends StatelessWidget {
           ),
           if (state.moveMode) ...[
             _Pill(
-              tr('Verschiebe-Modus', 'Move Mode'),
+              tr('Move Mode'),
               color: t.colorScheme.primary,
             ),
             const SizedBox(width: 12),

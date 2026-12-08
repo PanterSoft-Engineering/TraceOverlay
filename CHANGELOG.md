@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- English is now the default UI language. German stays available, and further languages are one JSON file each in `app/assets/l10n/` (see README → Translations). Error messages from data processing are translated too.
+
 ## 1.0.1 - 2026-12-08
 
 - macOS: the app is signed with a Developer ID and notarized by Apple, so it opens without a security warning.

@@ -22,7 +22,7 @@ SingleActivator cmd(LogicalKeyboardKey key) =>
     SingleActivator(key, meta: isMac, control: !isMac);
 
 /// Name of the Ctrl key as printed on the keyboard: Strg on German ones.
-String get ctrlName => tr('Strg', 'Ctrl');
+String get ctrlName => tr('Ctrl');
 
 /// The bare modifier whose tap toggles move mode (see PlaybackShortcuts):
 /// either Control or Command on macOS, Ctrl elsewhere.
@@ -44,7 +44,7 @@ String shortcutLabel(SingleActivator a) {
   return [
     if (a.control) ctrlName,
     if (a.alt) 'Alt',
-    if (a.shift) tr('Umschalt', 'Shift'),
+    if (a.shift) tr('Shift'),
     if (a.meta) 'Win',
     key,
   ].join('+');

@@ -50,6 +50,28 @@ _group_t: dict[int, np.ndarray] = {}
 _PROCESS_ENV = {"np": np, "math": math}
 
 
+class UserMessage:
+    """Mixin for errors the user reads: an English template plus its values.
+
+    The response carries both, so the UI translates the template
+    (assets/l10n/) and fills in the values; ``str()`` is the English text.
+    """
+
+    def _init_message(self, template: str, **args):
+        self.template, self.values = template, args
+        return template.format(**args)
+
+
+class ProcessSyntaxError(UserMessage, SyntaxError):
+    def __init__(self, template: str, **args):
+        super().__init__(self._init_message(template, **args))
+
+
+class ProcessValueError(UserMessage, ValueError):
+    def __init__(self, template: str, **args):
+        super().__init__(self._init_message(template, **args))
+
+
 class Blob(bytes):
     """Raw array bytes; `_serve` sends them after the JSON line, not in it."""
 
@@ -226,16 +248,17 @@ def process(code: str) -> dict:
         # line numbers; quote the line the user actually typed.
         lines = code.splitlines()
         source = lines[e.lineno - 1].strip() if e.lineno and e.lineno <= len(lines) else ""
-        raise SyntaxError(f"Zeile {e.lineno or '?'}: {e.msg}\n    {source}") from None
+        raise ProcessSyntaxError("Line {line}: {msg}\n    {source}",
+                                 line=e.lineno or "?", msg=e.msg, source=source) from None
     except ValueError as e:
         if "truth value of an array" not in str(e):
             raise
         # The single most common first mistake: a channel is the whole
         # recording, so a per-sample `if` cannot decide anything.
-        raise ValueError(
-            "Ein Kanal ist der ganze Verlauf, kein einzelner Wert -- ein `if` "
-            "kann darueber nicht entscheiden. Bedingungen als "
-            "`x = np.where(bedingung, dann, sonst)` schreiben, z.B. "
+        raise ProcessValueError(
+            "A channel is the whole recording, not a single value -- an `if` "
+            "cannot decide on it. Write conditions as "
+            "`x = np.where(condition, then, otherwise)`, e.g. "
             "`out = np.where(speed > 0, speed, 0)`.") from None
 
     outputs = {k: v for k, v in env.items()
@@ -275,6 +298,7 @@ def widget_types() -> dict:
                 "max": f.max_val,
                 "step": f.step,
                 "options": list(f.options),
+                "option_labels": list(f.option_labels),
                 "group": f.group,
                 "description": f.description,
                 "required": f.required,
@@ -599,7 +623,7 @@ SETTINGS_PATH = os.path.join(
     os.path.expanduser("~"), ".traceoverlay", "settings.json")
 
 SETTINGS_DEFAULTS = {
-    "language": "de",
+    "language": "en",
     "theme": "dark",
     "max_recent_files": 10,
     "restore_window_size": True,
@@ -925,6 +949,9 @@ def _serve(out) -> None:
             # mid-session, and one malformed line must not lose loaded data.
             response = {"id": req_id, "ok": False,
                         "error": f"{type(e).__name__}: {e}"}
+            if isinstance(e, UserMessage):
+                response["error_key"] = e.template
+                response["error_args"] = {k: str(v) for k, v in e.values.items()}
             print(traceback.format_exc(), file=sys.stderr, flush=True)
         out.buffer.write(_encode(response))
         out.flush()

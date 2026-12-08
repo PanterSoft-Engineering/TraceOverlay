@@ -423,7 +423,7 @@ class ProcessingDialogState extends State<ProcessingDialog> {
     return Row(
       children: [
         Text(
-          tr('Ausgabe:', 'Output:'),
+          tr('Output:'),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(width: 8),
@@ -457,12 +457,7 @@ class ProcessingDialogState extends State<ProcessingDialog> {
     final r = _result;
     if (r == null) {
       return Text(
-        tr(
-          'Python auf ganzen Kanälen (numpy als np). Bedingungen: '
-              'np.where(a > 0, a, 0).',
-          'Python on whole channels (numpy as np). Conditions: '
-              'np.where(a > 0, a, 0).',
-        ),
+        tr('Python on whole channels (numpy as np). Conditions: np.where(a > 0, a, 0).'),
         style: theme.textTheme.bodySmall,
       );
     }
@@ -472,7 +467,7 @@ class ProcessingDialogState extends State<ProcessingDialog> {
         const SizedBox(width: 6),
         Text(
           '${r.min.toStringAsFixed(2)} … ${r.max.toStringAsFixed(2)}'
-          '  ·  ${r.count} ${tr('Werte', 'values')}',
+          '  ·  ${r.count} ${tr('values')}',
         ),
       ],
     );
@@ -487,10 +482,7 @@ class ProcessingDialogState extends State<ProcessingDialog> {
     ];
     return AlertDialog(
       title: Text(
-        tr(
-          'Datenverarbeitung – ${widget.field}',
-          'Data processing – ${widget.field}',
-        ),
+        tr('Data processing – {field}', {'field': widget.field}),
       ),
       content: SizedBox(
         width: 820,
@@ -518,7 +510,7 @@ class ProcessingDialogState extends State<ProcessingDialog> {
                   TextField(
                     controller: _filter,
                     decoration: InputDecoration(
-                      labelText: tr('Kanäle suchen', 'Search channels'),
+                      labelText: tr('Search channels'),
                       isDense: true,
                       prefixIcon: const AppIcon(AppIcons.search, size: 18),
                     ),
@@ -558,22 +550,22 @@ class ProcessingDialogState extends State<ProcessingDialog> {
         if (widget.code.trim().isNotEmpty)
           TextButton(
             onPressed: () => Navigator.pop(context, (code: '', output: '')),
-            child: Text(tr('Entfernen', 'Remove')),
+            child: Text(tr('Remove')),
           ),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(tr('Abbrechen', 'Cancel')),
+          child: Text(tr('Cancel')),
         ),
         TextButton(
           onPressed: _running ? null : _run,
           child: Text(
-            _running ? tr('Läuft…', 'Running…') : tr('Prüfen', 'Check'),
+            _running ? tr('Running…') : tr('Check'),
           ),
         ),
         FilledButton(
           onPressed: () =>
               Navigator.pop(context, (code: _code.text, output: _out)),
-          child: Text(tr('Übernehmen', 'Apply')),
+          child: Text(tr('Apply')),
         ),
       ],
     );

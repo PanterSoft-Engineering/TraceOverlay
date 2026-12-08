@@ -165,10 +165,7 @@ class SyncScreenState extends State<SyncScreen> {
     if (p == null) return;
     state.timestampOffset = p.t - state.videoTime;
     final offset = state.timestampOffset.toStringAsFixed(3);
-    state.setStatus(() => tr(
-          'Offset $offset s übernommen',
-          'Offset $offset s applied',
-        ));
+    state.setStatus(() => tr('Offset {offset} s applied', {'offset': offset}));
     setState(() {});
   }
 
@@ -189,7 +186,7 @@ class SyncScreenState extends State<SyncScreen> {
                 if (state.videoPath.isEmpty)
                   Center(
                     child: Text(
-                      tr('Kein Video geladen', 'No video loaded'),
+                      tr('No video loaded'),
                       style: const TextStyle(color: Colors.white38),
                     ),
                   ),
@@ -239,8 +236,8 @@ class SyncScreenState extends State<SyncScreen> {
                 ),
                 hint: Text(
                   state.signals.isEmpty
-                      ? tr('Keine MF4-Datei geladen', 'No MF4 file loaded')
-                      : tr('Signal wählen', 'Select signal'),
+                      ? tr('No MF4 file loaded')
+                      : tr('Select signal'),
                 ),
                 items: [
                   for (final s in state.signals)
@@ -261,17 +258,17 @@ class SyncScreenState extends State<SyncScreen> {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
           IconButton(
-            tooltip: tr('Hineinzoomen', 'Zoom in'),
+            tooltip: tr('Zoom in'),
             icon: const AppIcon(AppIcons.zoomIn, size: 18),
             onPressed: _curve == null ? null : () => zoom(0.5, 0.5),
           ),
           IconButton(
-            tooltip: tr('Herauszoomen', 'Zoom out'),
+            tooltip: tr('Zoom out'),
             icon: const AppIcon(AppIcons.zoomOut, size: 18),
             onPressed: _viewT0 == null ? null : () => zoom(2, 0.5),
           ),
           IconButton(
-            tooltip: tr('Zoom zurücksetzen', 'Reset zoom'),
+            tooltip: tr('Reset zoom'),
             icon: const AppIcon(AppIcons.fit, size: 18),
             onPressed: _viewT0 == null ? null : resetZoom,
           ),
@@ -297,11 +294,8 @@ class SyncScreenState extends State<SyncScreen> {
       return Center(
         child: Text(
           state.signals.isEmpty
-              ? tr(
-                  'MF4-Datei laden, um Signale zu plotten',
-                  'Load an MF4 file to plot signals',
-                )
-              : tr('Signal wählen', 'Select signal'),
+              ? tr('Load an MF4 file to plot signals')
+              : tr('Select signal'),
           style: theme.textTheme.bodySmall,
         ),
       );
@@ -403,7 +397,7 @@ class SyncScreenState extends State<SyncScreen> {
             const SizedBox(width: 28),
             _readout(
               theme,
-              tr('Daten-Cursor', 'Data cursor'),
+              tr('Data cursor'),
               p == null ? '—' : '${p.t.toStringAsFixed(3)} s',
               color: theme.colorScheme.primary,
             ),
@@ -419,10 +413,7 @@ class SyncScreenState extends State<SyncScreen> {
             if (p == null && _curve != null) ...[
               const SizedBox(width: 28),
               Text(
-                tr(
-                  'Punkt im Diagramm wählen, dann Sync',
-                  'Pick a point in the chart, then Sync',
-                ),
+                tr('Pick a point in the chart, then Sync'),
                 style: theme.textTheme.labelSmall,
               ),
             ],

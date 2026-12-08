@@ -56,7 +56,7 @@ def test_output_without_array_is_an_error(loaded):
 def test_syntax_error_quotes_the_line(loaded):
     with pytest.raises(SyntaxError) as e:
         bridge.process("out = vehicle_speed\nif (vehicle_speed >0)\n")
-    assert "Zeile 2" in str(e.value)
+    assert "Line 2" in str(e.value)
     assert "if (vehicle_speed >0)" in str(e.value)
 
 
@@ -75,3 +75,12 @@ def test_a_bare_expression_is_the_output(loaded):
 def test_the_last_assignment_is_what_a_field_takes(loaded):
     r = bridge.process("a = vehicle_speed * 2\nkmh = a * 1.8")
     assert list(r["outputs"])[-1] == "kmh"
+
+
+def test_a_user_error_carries_its_template_for_translation(loaded):
+    """The UI translates the template (assets/l10n) and fills in the values."""
+    from tests.unit.test_bridge import call
+    r = call("process", code="out = vehicle_speed\nif (x\n")
+    assert r["ok"] is False
+    assert r["error_key"] == "Line {line}: {msg}\n    {source}"
+    assert r["error_args"]["line"] == "2"

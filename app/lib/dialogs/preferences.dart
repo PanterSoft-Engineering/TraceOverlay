@@ -17,8 +17,7 @@ class PreferencesDialog extends StatefulWidget {
   /// Tab to open on, e.g. 'Export' for the Export-Einstellungen menu item.
   final String? initialTab;
 
-  static const tabs = ['Erscheinungsbild', 'Allgemein', 'Zuletzt verwendet', 'Export'];
-  static const _tabsEn = ['Appearance', 'General', 'Recent', 'Export'];
+  static const tabs = ['Appearance', 'General', 'Recent', 'Export'];
 
   @override
   State<PreferencesDialog> createState() => _PreferencesDialogState();
@@ -40,7 +39,7 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
         ? 0
         : PreferencesDialog.tabs.indexOf(widget.initialTab!).clamp(0, 3);
     return AlertDialog(
-      title: Text(tr('Einstellungen', 'Settings')),
+      title: Text(tr('Settings')),
       content: SizedBox(
         width: 700,
         height: 520,
@@ -53,8 +52,7 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
               tabs: [
                 for (var i = 0; i < PreferencesDialog.tabs.length; i++)
                   Tab(
-                      text: tr(PreferencesDialog.tabs[i],
-                          PreferencesDialog._tabsEn[i])),
+                      text: tr(PreferencesDialog.tabs[i])),
               ],
             ),
             Expanded(
@@ -73,14 +71,14 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
         // a Spacer here throws ParentDataWidget errors.
         TextButton(
           onPressed: () => setState(() => _values = Map.of(defaultSettings)),
-          child: Text(tr('Zurücksetzen', 'Reset')),
+          child: Text(tr('Reset')),
         ),
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(tr('Abbrechen', 'Cancel'))),
+            child: Text(tr('Cancel'))),
         FilledButton(
           onPressed: () => Navigator.pop(context, _values),
-          child: Text(tr('Übernehmen', 'Apply')),
+          child: Text(tr('Apply')),
         ),
       ],
     );
@@ -137,28 +135,27 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
       );
 
   Widget _appearance() => _pane([
-        _group(tr('Darstellung', 'Display'), [
-          _dropdown(tr('Farbschema:', 'Color scheme:'), 'theme',
-              {'dark': tr('Dunkel', 'Dark'), 'light': tr('Hell', 'Light')}),
+        _group(tr('Display'), [
+          _dropdown(tr('Color scheme:'), 'theme',
+              {'dark': tr('Dark'), 'light': tr('Light')}),
         ]),
       ]);
 
   Widget _general() => _pane([
-        _group(tr('Sprache', 'Language'), [
-          _dropdown(tr('Sprache der Oberfläche:', 'Interface language:'),
-              'language', const {'de': 'Deutsch', 'en': 'English'}),
+        _group(tr('Language'), [
+          _dropdown(tr('Interface language:'),
+              'language', languages),
         ]),
-        _group(tr('Fenster', 'Window'), [
-          _switch(tr('Fenstergröße merken', 'Remember window size'),
+        _group(tr('Window'), [
+          _switch(tr('Remember window size'),
               'restore_window_size',
-              subtitle: tr('Beim nächsten Start dieselbe Größe verwenden',
-                  'Use the same size on next launch')),
+              subtitle: tr('Use the same size on next launch')),
         ]),
-        _group(tr('Zuletzt verwendet', 'Recent files'), [
+        _group(tr('Recent files'), [
           Row(children: [
             SizedBox(
                 width: 200,
-                child: Text(tr('Maximale Anzahl:', 'Maximum count:'))),
+                child: Text(tr('Maximum count:'))),
             Expanded(
               child: Slider(
                 value: read('max_recent_files', 10).toDouble().clamp(1, 30),
@@ -182,7 +179,7 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
         if (items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(tr('Keine Einträge', 'No entries')),
+            child: Text(tr('No entries')),
           )
         else
           for (final p in items)
@@ -198,7 +195,7 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
           child: TextButton.icon(
             onPressed: items.isEmpty ? null : () => set(key, const []),
             icon: const AppIcon(AppIcons.clearAll, size: 18),
-            label: Text(tr('Liste leeren', 'Clear list')),
+            label: Text(tr('Clear list')),
           ),
         ),
       ]);
@@ -206,30 +203,30 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
 
     return _pane([
       list('Videos', 'recent_video'),
-      list(tr('MF4-Dateien', 'MF4 files'), 'recent_mf4'),
-      list(tr('Konfigurationen', 'Configurations'), 'recent_config'),
+      list(tr('MF4 files'), 'recent_mf4'),
+      list(tr('Configurations'), 'recent_config'),
     ]);
   }
 
   Widget _export() => _pane([
         _group('Video Export', [
-          _dropdown(tr('Qualitätsstufe:', 'Quality preset:'), 'quality_preset',
+          _dropdown(tr('Quality preset:'), 'quality_preset',
               {
-            'fast': tr('schnell', 'fast'),
-            'balanced': tr('ausgewogen', 'balanced'),
-            'quality': tr('Qualität', 'quality'),
+            'fast': tr('fast'),
+            'balanced': tr('balanced'),
+            'quality': tr('quality'),
           }),
-          _dropdown(tr('Auflösung:', 'Resolution:'), 'resolution', {
-            'native': tr('Nativ', 'Native'),
+          _dropdown(tr('Resolution:'), 'resolution', {
+            'native': tr('Native'),
             '720p': '720p',
             '1080p': '1080p',
             '4k': '4K',
           }),
           _dropdown('Codec:', 'codec',
               const {'h264': 'H.264', 'h265': 'H.265 / HEVC'}),
-          _dropdown(tr('Ausgabeformat:', 'Output format:'), 'output_format',
+          _dropdown(tr('Output format:'), 'output_format',
               const {'mp4': 'MP4', 'mov': 'MOV', 'mkv': 'MKV'}),
-          _switch(tr('Eigene Bitrate', 'Custom bitrate'),
+          _switch(tr('Custom bitrate'),
               'custom_bitrate_enabled'),
           Row(children: [
             const SizedBox(width: 200, child: Text('Bitrate:')),
@@ -254,14 +251,13 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
             ),
           ]),
           _switch(
-              tr('GPU-Beschleunigung verwenden (falls verfügbar)',
-                  'Use GPU acceleration (if available)'),
+              tr('Use GPU acceleration (if available)'),
               'use_gpu'),
         ]),
         _group('Screenshot Export', [
           _dropdown('Format:', 'screenshot_format',
               const {'png': 'PNG', 'jpeg': 'JPEG', 'bmp': 'BMP'}),
-          _switch(tr('Overlays einschließen', 'Include overlays'),
+          _switch(tr('Include overlays'),
               'screenshot_include_overlays'),
         ]),
       ]);
@@ -270,7 +266,7 @@ class _PreferencesDialogState extends State<PreferencesDialog> {
 /// Mirrors bridge.py's SETTINGS_DEFAULTS, for the Reset button and for tests
 /// that run without a backend.
 const defaultSettings = <String, dynamic>{
-  'language': 'de',
+  'language': 'en',
   'theme': 'dark',
   'max_recent_files': 10,
   'restore_window_size': true,

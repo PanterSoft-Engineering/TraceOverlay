@@ -248,21 +248,21 @@ class TransportBar extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: tr('Frame zurück', 'Previous frame'),
+                    tooltip: tr('Previous frame'),
                     icon: const AppIcon(AppIcons.skipPrevious, size: 20),
                     onPressed: () => playback.step(-1),
                   ),
                   IconButton(
                     tooltip: playback.playing
                         ? 'Pause'
-                        : tr('Wiedergabe', 'Play'),
+                        : tr('Play'),
                     icon: AppIcon(
                       playback.playing ? AppIcons.pause : AppIcons.play,
                     ),
                     onPressed: playback.togglePlay,
                   ),
                   IconButton(
-                    tooltip: tr('Frame vor', 'Next frame'),
+                    tooltip: tr('Next frame'),
                     icon: const AppIcon(AppIcons.skipNext, size: 20),
                     onPressed: () => playback.step(1),
                   ),
@@ -352,24 +352,21 @@ class TransportBar extends StatelessWidget {
                   ),
                   Text(formatTime(playback.duration), style: _mono(context)),
                   IconButton(
-                    tooltip: tr('Marker setzen (M)', 'Set marker (M)'),
+                    tooltip: tr('Set marker (M)'),
                     icon: const AppIcon(AppIcons.bookmarkAdd, size: 20),
                     onPressed: () => playback.state.addMarker(
                       playback.position.inMicroseconds / 1e6,
                     ),
                   ),
                   IconButton(
-                    tooltip: tr(
-                      'Export-Start setzen (I)',
-                      'Set export start (I)',
-                    ),
+                    tooltip: tr('Set export start (I)'),
                     icon: const AppIcon(AppIcons.firstPage, size: 20),
                     onPressed: () => playback.state.setExportPoint(
                       inAt: playback.position.inMicroseconds / 1e6,
                     ),
                   ),
                   IconButton(
-                    tooltip: tr('Export-Ende setzen (O)', 'Set export end (O)'),
+                    tooltip: tr('Set export end (O)'),
                     icon: const AppIcon(AppIcons.lastPage, size: 20),
                     onPressed: () => playback.state.setExportPoint(
                       outAt: playback.position.inMicroseconds / 1e6,
@@ -408,10 +405,7 @@ class _Marker extends StatelessWidget {
   Widget build(BuildContext context) {
     final time = Duration(microseconds: (at * 1e6).round());
     return Tooltip(
-      message: tr(
-        '${formatTime(time)} · Rechtsklick entfernt',
-        '${formatTime(time)} · right-click removes',
-      ),
+      message: tr('{formatTime} · right-click removes', {'formatTime': formatTime(time)}),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
@@ -455,12 +449,9 @@ class _ExportHandle extends StatelessWidget {
     final side = BorderSide(color: color, width: 3);
     final time = Duration(microseconds: (at * 1e6).round());
     return Tooltip(
-      message: tr(
-        '${isIn ? 'Export-Start' : 'Export-Ende'} ${formatTime(time)}'
-            ' · Ziehen verschiebt, Rechtsklick entfernt',
-        '${isIn ? 'Export start' : 'Export end'} ${formatTime(time)}'
-            ' · drag moves, right-click removes',
-      ),
+      message: isIn
+          ? tr('Export start {formatTime} · drag moves, right-click removes', {'formatTime': formatTime(time)})
+          : tr('Export end {formatTime} · drag moves, right-click removes', {'formatTime': formatTime(time)}),
       child: MouseRegion(
         cursor: SystemMouseCursors.resizeLeftRight,
         child: GestureDetector(

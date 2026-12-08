@@ -156,7 +156,7 @@ class AppState extends ChangeNotifier {
   /// Status bar text. Kept as the code that builds it, not the finished
   /// string, so switching the UI language re-translates what is shown.
   String get status =>
-      _status?.call() ?? tr('Keine Datei geladen', 'No file loaded');
+      _status?.call() ?? tr('No file loaded');
   String Function()? _status;
 
   double get dataTime => videoTime + timestampOffset;
@@ -191,7 +191,7 @@ class AppState extends ChangeNotifier {
       settings = await bridge!.loadSettings();
     } catch (e) {
       backendError = '$e';
-      _status = () => tr('Backend fehlgeschlagen: $e', 'Backend failed: $e');
+      _status = () => tr('Backend failed: {e}', {'e': e});
     }
     notifyListeners();
   }
@@ -214,15 +214,12 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> openMf4(String path) async {
-    setStatus(() => tr('Lade ${_base(path)}…', 'Loading ${_base(path)}…'));
+    setStatus(() => tr('Loading {base}…', {'base': _base(path)}));
     signals = await bridge!.openMf4(path);
     curves.clear();
     mf4Path = path;
     final n = signals.length;
-    setStatus(() => tr(
-          '$n Signale · ${_base(path)}',
-          '$n signals · ${_base(path)}',
-        ));
+    setStatus(() => tr('{n} signals · {base}', {'n': n, 'base': _base(path)}));
     await primeCurves();
   }
 
@@ -260,10 +257,7 @@ class AppState extends ChangeNotifier {
       } catch (e) {
         // A snippet that no longer matches the loaded file must not stop the
         // other widgets loading; its channel is simply missing.
-        _status = () => tr(
-          'Datenverarbeitung \u201e${w.id}\u201c: $e',
-          'Data processing "${w.id}": $e',
-        );
+        _status = () => tr('Data processing "{id}": {e}', {'id': w.id, 'e': e});
       }
     }
   }
@@ -314,7 +308,7 @@ class AppState extends ChangeNotifier {
         // A widget pointed at the wrong channels must not stop the others
         // loading; it renders its "no GPS data" state instead.
         coursePaths.remove(w.id);
-        _status = () => tr('Kurs „${w.id}": $e', 'Course "${w.id}": $e');
+        _status = () => tr('Course "{id}": {e}', {'id': w.id, 'e': e});
       }
     }
   }

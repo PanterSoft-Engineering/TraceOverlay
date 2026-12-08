@@ -30,7 +30,7 @@ Future<(double, double)?> showExportRangeDialog(
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
         alignment: Alignment.bottomCenter,
-        title: Text(tr('Exportbereich', 'Export range')),
+        title: Text(tr('Export range')),
         content: SizedBox(
           width: 420,
           child: Column(
@@ -49,9 +49,8 @@ Future<(double, double)?> showExportRangeDialog(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Start ${t(range.start)}'),
-                  Text(tr('Länge ${t(range.end - range.start)}',
-                      'Length ${t(range.end - range.start)}')),
-                  Text(tr('Ende ${t(range.end)}', 'End ${t(range.end)}')),
+                  Text(tr('Length {t}', {'t': t(range.end - range.start)})),
+                  Text(tr('End {t}', {'t': t(range.end)})),
                 ],
               ),
               const SizedBox(height: 8),
@@ -69,7 +68,7 @@ Future<(double, double)?> showExportRangeDialog(
                   TextButton(
                     onPressed: () =>
                         setState(() => range = RangeValues(0, duration)),
-                    child: Text(tr('Ganzes Video', 'Whole video')),
+                    child: Text(tr('Whole video')),
                   ),
                   TextButton(
                     onPressed: position > range.start
@@ -77,7 +76,7 @@ Future<(double, double)?> showExportRangeDialog(
                             () => range = RangeValues(range.start, position),
                           )
                         : null,
-                    child: Text(tr('Ende = Position', 'End = Position')),
+                    child: Text(tr('End = Position')),
                   ),
                 ],
               ),
@@ -121,7 +120,7 @@ Future<(double, double)?> showExportRangeDialog(
                       ],
                       child: Padding(
                         padding: const EdgeInsets.all(8),
-                        child: Text(tr('Ende = Marker ▾', 'End = Marker ▾')),
+                        child: Text(tr('End = Marker ▾')),
                       ),
                     ),
                   ],
@@ -133,13 +132,13 @@ Future<(double, double)?> showExportRangeDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(tr('Abbrechen', 'Cancel')),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: range.end > range.start
                 ? () => Navigator.pop(context, (range.start, range.end))
                 : null,
-            child: Text(tr('Weiter', 'Continue')),
+            child: Text(tr('Continue')),
           ),
         ],
       ),

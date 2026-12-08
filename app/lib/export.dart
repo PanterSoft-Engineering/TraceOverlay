@@ -149,7 +149,7 @@ class ExportProgress {
 
 class ExportCancelled implements Exception {
   @override
-  String toString() => tr('Export abgebrochen', 'Export cancelled');
+  String toString() => tr('Export cancelled');
 }
 
 /// How [VideoExport] delivers frames. Substituted in tests so the rendering
@@ -235,7 +235,7 @@ Future<void> pipeFrames({
   } else {
     await logDone;
     await discardFile(outputPath);
-    final why = tr('FFmpeg beendet mit Code $code', 'FFmpeg exited with code $code');
+    final why = tr('FFmpeg exited with code {code}', {'code': code});
     throw Exception('$why\n${tail.join('\n')}');
   }
 }

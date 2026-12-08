@@ -59,6 +59,16 @@ No data at hand? `assets/sample/` holds a synthetic video and MF4 log.
 
 **Workflow:** File → Load Video → Load MF4 Data → Sync Screen (align timestamps) → Widgets → Add Widget → File → Export Video with Overlay
 
+## Translations
+
+The app is written in English; every other language is one file, `app/assets/l10n/<code>.json`, mapping each English text to its translation:
+
+```json
+{ "_language": "Deutsch", "Load Video": "Video laden", "{n} signals": "{n} Signale" }
+```
+
+To add a language, copy `de.json` to `<code>.json` (e.g. `fr.json`), set `_language` and translate the values. Keep `{placeholders}` as they are. The app finds the file on the next build and offers it under Preferences → General. `make ui_test` and `make test` list any English text a catalog still lacks.
+
 ## Build releases
 
 ```bash

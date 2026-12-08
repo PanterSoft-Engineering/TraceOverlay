@@ -72,19 +72,14 @@ class DashScreen extends StatelessWidget {
                           left: 16,
                           top: 16,
                           child: _Badge(
-                            tr(
-                              'Verschiebe-Modus — $moveModeKey oder '
-                                  '${shortcutLabel(cmd(LogicalKeyboardKey.keyE))} zum Beenden',
-                              'Move mode — $moveModeKey or '
-                                  '${shortcutLabel(cmd(LogicalKeyboardKey.keyE))} to exit',
-                            ),
+                            tr('Move mode — {moveModeKey} or {shortcutLabel} to exit', {'moveModeKey': moveModeKey, 'shortcutLabel': shortcutLabel(cmd(LogicalKeyboardKey.keyE))}),
                             Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       if (state.videoPath.isEmpty)
                         Center(
                           child: _Badge(
-                            tr('Kein Video geladen', 'No video loaded'),
+                            tr('No video loaded'),
                             Colors.white24,
                           ),
                         ),
@@ -101,14 +96,8 @@ class DashScreen extends StatelessWidget {
           // discoverable and shows whether it is on.
           trailing: IconButton(
             tooltip: state.moveMode
-                ? tr(
-                    'Verschieben beenden ($moveModeKey)',
-                    'Exit move mode ($moveModeKey)',
-                  )
-                : tr(
-                    'Widgets verschieben ($moveModeKey)',
-                    'Move widgets ($moveModeKey)',
-                  ),
+                ? tr('Exit move mode ({moveModeKey})', {'moveModeKey': moveModeKey})
+                : tr('Move widgets ({moveModeKey})', {'moveModeKey': moveModeKey}),
             isSelected: state.moveMode,
             icon: const AppIcon(AppIcons.move, size: 20),
             selectedIcon: AppIcon(

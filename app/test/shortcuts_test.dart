@@ -73,7 +73,7 @@ void main() {
       expect(w.state.markers, [30.0]);
 
       await press(tester, LogicalKeyboardKey.arrowRight);
-      final marker = find.byTooltip('00:30.00 · Rechtsklick entfernt').first;
+      final marker = find.byTooltip('00:30.00 · right-click removes').first;
       await tester.tap(marker);
       await tester.pumpAndSettle();
       expect(w.playback.position, const Duration(seconds: 30));
@@ -170,7 +170,7 @@ void main() {
       // lose focus in the first place.
       final w = await pumpWindow(tester);
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
-      menus.menus['Ansicht']!
+      menus.menus['View']!
           .firstWhere((a) => a.label == 'Dash Screen')
           .run!();
       await tester.pumpAndSettle();
@@ -216,7 +216,7 @@ void main() {
     Future<AppState> onDash(WidgetTester tester) async {
       final w = await pumpWindow(tester);
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
-      menus.menus['Ansicht']!
+      menus.menus['View']!
           .firstWhere((a) => a.label == 'Dash Screen')
           .run!();
       await tester.pumpAndSettle();
@@ -264,7 +264,7 @@ void main() {
     testWidgets('the dash video toggles playback on click', (tester) async {
       final w = await pumpWindow(tester);
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
-      menus.menus['Ansicht']!
+      menus.menus['View']!
           .firstWhere((a) => a.label == 'Dash Screen')
           .run!();
       await tester.pumpAndSettle();
@@ -299,7 +299,7 @@ void main() {
               TextButton(onPressed: onOpen, child: Text('open $name')),
             TextButton(
                 onPressed: () => log.add('$name cancel'),
-                child: const Text('Abbrechen')),
+                child: const Text('Cancel')),
             FilledButton(
               onPressed: () {
                 log.add('$name ok');

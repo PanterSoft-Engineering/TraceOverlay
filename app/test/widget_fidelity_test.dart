@@ -1235,7 +1235,7 @@ group('resolveAsset', () {
 
     // format_overlay_text's English; the German UI's wording is checked below.
     setUp(() => uiLanguage = 'en');
-    tearDown(() => uiLanguage = 'de');
+    tearDown(() => uiLanguage = 'en');
 
     test('follows the UI language', () {
       uiLanguage = 'de';

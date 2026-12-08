@@ -135,7 +135,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
   List<String> get _groups {
     final seen = <String>[];
     for (final f in widget.type.fields) {
-      final g = f.group ?? 'Allgemein';
+      final g = f.group ?? 'General';
       if (!seen.contains(g)) seen.add(g);
     }
     return seen;
@@ -147,11 +147,8 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
     return AlertDialog(
       title: Text(
         widget.existing == null
-            ? tr('${widget.type.name} hinzufügen', 'Add ${widget.type.name}')
-            : tr(
-                '${widget.type.name} bearbeiten',
-                'Edit ${widget.type.name}',
-              ),
+            ? tr('Add {name}', {'name': widget.type.name})
+            : tr('Edit {name}', {'name': widget.type.name}),
       ),
       content: SizedBox(
         width: 720,
@@ -165,10 +162,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
                   ..selection = TextSelection.collapsed(offset: _id.length),
                 decoration: InputDecoration(
                   labelText: 'Widget-ID',
-                  helperText: tr(
-                    'Eindeutig; wird in der Konfiguration gespeichert',
-                    'Unique; saved in the configuration',
-                  ),
+                  helperText: tr('Unique; saved in the configuration'),
                 ),
                 onChanged: (v) => _id = v,
               ),
@@ -176,7 +170,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
               if (groups.length > 1)
                 TabBar(
                   isScrollable: true,
-                  tabs: [for (final g in groups) Tab(text: trSchema(g))],
+                  tabs: [for (final g in groups) Tab(text: tr(g))],
                 ),
               Expanded(
                 child: Row(
@@ -201,11 +195,11 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(tr('Abbrechen', 'Cancel')),
+          child: Text(tr('Cancel')),
         ),
         FilledButton(
           onPressed: _id.trim().isEmpty ? null : _save,
-          child: Text(tr('Übernehmen', 'Apply')),
+          child: Text(tr('Apply')),
         ),
       ],
     );
@@ -302,7 +296,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
 
   Widget _fields(String group) {
     final inGroup = widget.type.fields
-        .where((f) => (f.group ?? 'Allgemein') == group)
+        .where((f) => (f.group ?? 'General') == group)
         .toList();
     final fields = inGroup
         .where((f) => (slotOf(f.name) ?? 0) <= _visibleSlots)
@@ -323,7 +317,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
             child: TextButton.icon(
               onPressed: () => setState(() => _revealed = _visibleSlots + 1),
               icon: const AppIcon(AppIcons.add),
-              label: Text(tr('Signal hinzufügen', 'Add signal')),
+              label: Text(tr('Add signal')),
             ),
           );
         }
@@ -332,16 +326,10 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
             contentPadding: EdgeInsets.zero,
             dense: true,
             title: Text(
-              tr(
-                'Min/Max automatisch aus Signaldaten',
-                'Min/max automatically from signal data',
-              ),
+              tr('Min/max automatically from signal data'),
             ),
             subtitle: Text(
-              tr(
-                'Übernimmt Minimum und Maximum der gewählten Signale.',
-                'Takes minimum and maximum from the selected signals.',
-              ),
+              tr('Takes minimum and maximum from the selected signals.'),
             ),
             value: autoLimits,
             onChanged: (on) => setState(() {
@@ -473,7 +461,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
           decoration: InputDecoration(labelText: f.label),
           items: [
             for (final o in f.options)
-              DropdownMenuItem(value: o, child: Text(trSchema(o))),
+              DropdownMenuItem(value: o, child: Text(f.optionLabel(o))),
           ],
           onChanged: (v) => setState(() => _values[f.name] = v),
         );
@@ -508,14 +496,14 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
         helperText: f.description.isEmpty ? null : f.description,
         suffixIcon: IconButton(
           icon: const AppIcon(AppIcons.folderOpen),
-          tooltip: tr('Datei wählen', 'Choose file'),
+          tooltip: tr('Choose file'),
           onPressed: () async {
             // ponytail: image extensions, the only file fields shipped are
             // images; widen from f.type's filter when a non-image one appears.
             final file = await openFile(
               acceptedTypeGroups: [
                 XTypeGroup(
-                  label: tr('Bild', 'Image'),
+                  label: tr('Image'),
                   extensions: const ['png', 'jpg', 'jpeg', 'svg', 'webp'],
                 ),
               ],
@@ -547,7 +535,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
         labelText: f.label,
         helperText: [
           if (locked)
-            tr('Automatisch aus den Signaldaten', 'Automatic from signal data'),
+            tr('Automatic from signal data'),
           if (f.description.isNotEmpty) f.description,
           if (f.min != null || f.max != null)
             '${f.min ?? "−∞"} … ${f.max ?? "∞"}',
@@ -597,16 +585,13 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
         decoration: InputDecoration(
           labelText: f.label + (f.required ? ' *' : ''),
           helperText: names.isEmpty
-              ? tr('Keine MF4-Datei geladen', 'No MF4 file loaded')
+              ? tr('No MF4 file loaded')
               : null,
           // Per field, so a computed channel can be written where it is used
           // instead of being named, produced and wired up separately.
           suffixIcon: IconButton(
             icon: const AppIcon(AppIcons.formula, size: 18),
-            tooltip: tr(
-              'Datenverarbeitung für dieses Feld',
-              'Data processing for this field',
-            ),
+            tooltip: tr('Data processing for this field'),
             onPressed: () => _openProcessing(f),
           ),
         ),
@@ -626,14 +611,14 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
     return InputDecorator(
       decoration: InputDecoration(
         labelText: f.label + (f.required ? ' *' : ''),
-        helperText: tr('Berechnet', 'Computed'),
+        helperText: tr('Computed'),
         suffixIcon: IconButton(
           icon: AppIcon(
             AppIcons.formula,
             size: 18,
             color: theme.colorScheme.primary,
           ),
-          tooltip: tr('Datenverarbeitung bearbeiten', 'Edit data processing'),
+          tooltip: tr('Edit data processing'),
           onPressed: () => _openProcessing(f),
         ),
       ),
@@ -791,7 +776,7 @@ Future<WidgetType?> pickWidgetType(
   return showDialog<WidgetType>(
     context: context,
     builder: (context) => SimpleDialog(
-      title: Text(tr('Widget hinzufügen', 'Add Widget')),
+      title: Text(tr('Add Widget')),
       children: [
         SizedBox(
           width: 460,
@@ -803,10 +788,7 @@ Future<WidgetType?> pickWidgetType(
                   leading: widgetTypePreview(t),
                   title: Text(t.name),
                   subtitle: Text(
-                    tr(
-                      '${t.fields.length} Parameter',
-                      '${t.fields.length} parameters',
-                    ),
+                    tr('{length} parameters', {'length': t.fields.length}),
                   ),
                   onTap: () => Navigator.pop(context, t),
                 ),

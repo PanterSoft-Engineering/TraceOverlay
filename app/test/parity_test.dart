@@ -485,24 +485,24 @@ void main() {
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
 
       expect(menus.menus.keys.toList(), [
-        'Datei', 'Bearbeiten', 'Ansicht', 'Widgets', 'Wiedergabe', 'Hilfe',
+        'File', 'Edit', 'View', 'Widgets', 'Playback', 'Help',
       ]);
       String labels(String menu) =>
           menus.menus[menu]!.map((a) => a.label).join('|');
 
-      expect(labels('Datei'), contains('Video laden'));
-      expect(labels('Datei'), contains('MF4-Daten laden'));
-      expect(labels('Datei'), contains('Konfiguration speichern'));
-      expect(labels('Datei'), contains('Konfiguration laden'));
-      expect(labels('Datei'), contains('Video mit Overlay exportieren'));
-      expect(labels('Datei'), contains('Screenshot exportieren'));
-      expect(labels('Bearbeiten'), contains('Export-Einstellungen'));
-      expect(labels('Bearbeiten'), contains('Einstellungen'));
+      expect(labels('File'), contains('Load Video'));
+      expect(labels('File'), contains('Load MF4 Data'));
+      expect(labels('File'), contains('Save Configuration'));
+      expect(labels('File'), contains('Load Configuration'));
+      expect(labels('File'), contains('Export Video with Overlay'));
+      expect(labels('File'), contains('Export Screenshot'));
+      expect(labels('Edit'), contains('Export Settings'));
+      expect(labels('Edit'), contains('Settings'));
       expect(
-          menus.menus['Bearbeiten']!.first.run, isNotNull,
+          menus.menus['Edit']!.first.run, isNotNull,
           reason: 'preferences must be reachable');
-      expect(labels('Ansicht'), contains('Sync Screen'));
-      expect(labels('Ansicht'), contains('Dash Screen'));
+      expect(labels('View'), contains('Sync Screen'));
+      expect(labels('View'), contains('Dash Screen'));
       // The full PyQt Widgets menu, in order.
       expect(
           menus.menus['Widgets']!
@@ -510,18 +510,18 @@ void main() {
               .where((l) => l.isNotEmpty)
               .toList(),
           [
-            'Widget hinzufügen',
-            'Preset laden',
-            'Widgets verwalten',
-            'Widgets verschieben',
-            'Alle Widgets entfernen',
-            'Widget-Konfiguration exportieren',
-            'Widget-Konfiguration importieren',
-            'Widgets aus Konfiguration übernehmen',
+            'Add Widget',
+            'Load Preset',
+            'Manage Widgets',
+            'Move Widgets',
+            'Remove All Widgets',
+            'Export Widget Configuration',
+            'Import Widget Configuration',
+            'Transfer Widgets from Configuration',
           ]);
       // The PyQt playback menu offers exactly these eight speeds.
       for (final pct in [25, 50, 75, 100, 125, 150, 175, 200]) {
-        expect(labels('Wiedergabe'), contains('$pct %'));
+        expect(labels('Playback'), contains('$pct %'));
       }
     });
 
@@ -530,7 +530,7 @@ void main() {
       await pumpAt(tester, const Size(1400, 900),
           MainWindow(state: s, playback: VideoPlayback.detached(s)));
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
-      final ticked = menus.menus['Wiedergabe']!
+      final ticked = menus.menus['Playback']!
           .where((a) => a.label.contains('✓'))
           .map((a) => a.label.split(' ').first);
       expect(ticked, ['150']);
@@ -542,8 +542,8 @@ void main() {
       await pumpAt(tester, const Size(1400, 900),
           MainWindow(state: s, playback: VideoPlayback.detached(s)));
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
-      final mf4 = menus.menus['Datei']!
-          .firstWhere((a) => a.label == 'MF4-Daten laden');
+      final mf4 = menus.menus['File']!
+          .firstWhere((a) => a.label == 'Load MF4 Data');
       expect(mf4.run, isNull);
     });
   });
@@ -556,7 +556,7 @@ void main() {
       expect(find.text('Sync'), findsWidgets); // status pill starts on Sync
 
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
-      menus.menus['Ansicht']!.firstWhere((a) => a.label == 'Dash Screen').run!();
+      menus.menus['View']!.firstWhere((a) => a.label == 'Dash Screen').run!();
       await tester.pump();
       expect(find.text('Dash'), findsOneWidget);
     });
@@ -567,10 +567,10 @@ void main() {
           MainWindow(state: s, playback: VideoPlayback.detached(s)));
       final menus = tester.widget<AppMenuBar>(find.byType(AppMenuBar));
       menus.menus['Widgets']!
-          .firstWhere((a) => a.label == 'Widgets verschieben')
+          .firstWhere((a) => a.label == 'Move Widgets')
           .run!();
       await tester.pump();
-      expect(find.text('Verschiebe-Modus'), findsOneWidget);
+      expect(find.text('Move Mode'), findsOneWidget);
     });
   });
 }

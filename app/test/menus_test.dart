@@ -92,8 +92,8 @@ void main() {
       // Losing the native shortcut means losing the right-aligned hint, so it
       // goes into the label instead.
       final bar = await pumpMenus(tester, stateWith(signalCount: 2));
-      final datei = flatten(bar.platformItems(bar.menus['Datei']!));
-      final open = datei.firstWhere((i) => i.label.startsWith('Video laden'));
+      final datei = flatten(bar.platformItems(bar.menus['File']!));
+      final open = datei.firstWhere((i) => i.label.startsWith('Load Video'));
       expect(open.label, contains('⌘O'));
     });
 
@@ -165,10 +165,10 @@ void main() {
     test('uses Ctrl, spelled out, off macOS', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      expect(shortcutLabel(cmd(LogicalKeyboardKey.keyO)), 'Strg+O');
-      uiLanguage = 'en';
-      addTearDown(() => uiLanguage = 'de');
-      expect(shortcutLabel(cmd(LogicalKeyboardKey.comma)), 'Ctrl+,');
+      expect(shortcutLabel(cmd(LogicalKeyboardKey.keyO)), 'Ctrl+O');
+      uiLanguage = 'de';
+      addTearDown(() => uiLanguage = 'en');
+      expect(shortcutLabel(cmd(LogicalKeyboardKey.comma)), 'Strg+,');
     });
 
     test('cmd is Command on macOS', () {
@@ -180,7 +180,7 @@ void main() {
   group('the playback speed indicator', () {
     /// Labels of the Wiedergabe menu, as the menu bar renders them.
     List<String> rates(AppMenuBar bar) =>
-        [for (final e in bar.menus['Wiedergabe']!) e.label];
+        [for (final e in bar.menus['Playback']!) e.label];
 
     macTest('ticks the rate that is actually set', (tester) async {
       final state = stateWith(signalCount: 2);

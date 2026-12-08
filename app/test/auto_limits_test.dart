@@ -14,7 +14,7 @@ WidgetType type(String name, List<Map<String, dynamic>> fields) =>
     WidgetType.fromJson({'name': name, 'fields': fields});
 
 Map<String, dynamic> field(String name, String type,
-        {Object? def, String group = 'Allgemein'}) =>
+        {Object? def, String group = 'General'}) =>
     {
       'name': name, 'label': name, 'type': type, 'default': def,
       'group': group, 'description': '', 'options': const [],
@@ -59,8 +59,8 @@ Future<WidgetConfigDialogState> open(
 /// signal slots, each with its own label.
 final tableLike = type('Signal Table Widget', [
   for (var i = 1; i <= 6; i++) ...[
-    field('signal${i}_name', 'signal', def: '', group: 'Signale'),
-    field('label$i', 'text', def: '', group: 'Signale'),
+    field('signal${i}_name', 'signal', def: '', group: 'Signals'),
+    field('label$i', 'text', def: '', group: 'Signals'),
   ],
 ]);
 
@@ -106,7 +106,7 @@ void main() {
             field('y_max', 'float', def: 1.0),
           ]));
       expect(d.autoLimitPairs, isEmpty);
-      expect(find.text('Min/Max automatisch aus Signaldaten'), findsNothing);
+      expect(find.text('Min/max automatically from signal data'), findsNothing);
     });
 
     testWidgets('a widget with its own auto limits is left alone',
@@ -132,7 +132,7 @@ void main() {
           t: gaugeLike,
           signals: [sig('V', -12.5, 987.0)],
           existing: {'signal_name': 'V', 'min_value': 0.0, 'max_value': 100.0});
-      await tester.tap(find.text('Min/Max automatisch aus Signaldaten'));
+      await tester.tap(find.text('Min/max automatically from signal data'));
       await tester.pumpAndSettle();
       expect(d.result().params['min_value'], -12.5);
       expect(d.result().params['max_value'], 987.0);
@@ -171,7 +171,7 @@ void main() {
           existing: {'signal_name': 'V'});
       expect(d.lockedByAutoLimits('min_value'), isFalse);
       expect(d.lockedByAutoLimits('size'), isFalse);
-      await tester.tap(find.text('Min/Max automatisch aus Signaldaten'));
+      await tester.tap(find.text('Min/max automatically from signal data'));
       await tester.pumpAndSettle();
       expect(d.lockedByAutoLimits('min_value'), isTrue);
       expect(d.lockedByAutoLimits('max_value'), isTrue);
@@ -184,7 +184,7 @@ void main() {
           t: gaugeLike,
           signals: [sig('V', 0, 50)],
           existing: {'signal_name': 'V'});
-      await tester.tap(find.text('Min/Max automatisch aus Signaldaten'));
+      await tester.tap(find.text('Min/max automatically from signal data'));
       await tester.pumpAndSettle();
       expect(d.result().params['auto_min_max'], true);
     });
@@ -195,9 +195,9 @@ void main() {
           t: gaugeLike,
           signals: [sig('V', 0, 50)],
           existing: {'signal_name': 'V'});
-      await tester.tap(find.text('Min/Max automatisch aus Signaldaten'));
+      await tester.tap(find.text('Min/max automatically from signal data'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Min/Max automatisch aus Signaldaten'));
+      await tester.tap(find.text('Min/max automatically from signal data'));
       await tester.pumpAndSettle();
       expect(d.lockedByAutoLimits('min_value'), isFalse);
       expect(d.result().params['max_value'], 50);
@@ -215,12 +215,12 @@ void main() {
       await open(tester, t: chartLike);
       expect(find.text('signal1_name'), findsOneWidget);
       expect(find.text('signal2_name'), findsNothing);
-      expect(find.text('Signal hinzufügen'), findsOneWidget);
+      expect(find.text('Add signal'), findsOneWidget);
     });
 
     testWidgets('+ reveals the next slot', (tester) async {
       await open(tester, t: chartLike);
-      await tester.tap(find.text('Signal hinzufügen'));
+      await tester.tap(find.text('Add signal'));
       await tester.pumpAndSettle();
       expect(find.text('signal2_name'), findsOneWidget);
       expect(find.text('signal3_name'), findsNothing);
@@ -236,7 +236,7 @@ void main() {
 
     testWidgets('the last slot drops the + button', (tester) async {
       await open(tester, t: chartLike, existing: {'signal4_name': 'a'});
-      expect(find.text('Signal hinzufügen'), findsNothing);
+      expect(find.text('Add signal'), findsNothing);
     });
   });
 

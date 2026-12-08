@@ -51,7 +51,7 @@ void main() {
 
   testWidgets('Run code keeps the code', (tester) async {
     final w = coded();
-    expect(await run(tester, [w, plain()], tr('Code ausführen', 'Run code')),
+    expect(await run(tester, [w, plain()], tr('Run code')),
         isTrue);
     expect(w.hasCode, isTrue);
   });
@@ -59,7 +59,7 @@ void main() {
   testWidgets('Load without code strips every snippet', (tester) async {
     final w = coded();
     expect(
-        await run(tester, [w], tr('Ohne Code laden', 'Load without code')),
+        await run(tester, [w], tr('Load without code')),
         isTrue);
     expect(w.hasCode, isFalse);
     expect(w.fieldOutput, isEmpty);
@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('Cancel stops the load', (tester) async {
     final w = coded();
-    expect(await run(tester, [w], tr('Abbrechen', 'Cancel')), isFalse);
+    expect(await run(tester, [w], tr('Cancel')), isFalse);
     expect(w.hasCode, isTrue);
   });
 }

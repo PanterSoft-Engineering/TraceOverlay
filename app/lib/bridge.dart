@@ -260,7 +260,13 @@ class Bridge {
     if (msg['ok'] == true) {
       c.complete((msg['result'] as Map).cast<String, dynamic>());
     } else {
-      c.completeError(BridgeError(msg['error'] as String? ?? 'unknown'));
+      // A message meant for the user comes as an English template plus its
+      // values (src/bridge.py UserMessage), so it shows in the UI language.
+      final key = msg['error_key'] as String?;
+      c.completeError(BridgeError(key == null
+          ? msg['error'] as String? ?? 'unknown'
+          : tr(key, (msg['error_args'] as Map? ?? const {})
+              .cast<String, Object?>())));
     }
   }
 
@@ -455,6 +461,9 @@ class FieldDef {
         max = (j['max'] as num?)?.toDouble(),
         step = (j['step'] as num?)?.toDouble(),
         options = [for (final o in j['options'] as List) o as String],
+        _optionLabels = [
+          for (final o in j['option_labels'] as List? ?? const []) o as String
+        ],
         group = j['group'] as String?,
         _description = j['description'] as String? ?? '',
         required = j['required'] as bool? ?? false;
@@ -463,13 +472,20 @@ class FieldDef {
   final Object? defaultValue;
   final double? min, max, step;
   final List<String> options;
+  final List<String> _optionLabels;
   final String? group;
   final String _description;
   final bool required;
 
-  /// Shown in the UI language; the schema itself is German.
-  String get label => trSchema(_label);
-  String get description => trSchema(_description);
+  /// Shown in the UI language; the schema is English.
+  String get label => tr(_label);
+  String get description => tr(_description);
+
+  /// What the UI shows for [option], a value configs store as is.
+  String optionLabel(String option) {
+    final i = options.indexOf(option);
+    return tr(i >= 0 && i < _optionLabels.length ? _optionLabels[i] : option);
+  }
 }
 
 class WidgetType {
@@ -672,11 +688,11 @@ class CoursePath {
     final recent = done.reversed.take(recentLapHistory).map(secs).toList();
 
     return [
-      '${tr('Beste', 'Best')}: ${best == null ? '--' : secs(best)}',
-      '${tr('Aktuell', 'Current')}: ${current == null ? '--' : secs(current)}',
+      '${tr('Best')}: ${best == null ? '--' : secs(best)}',
+      '${tr('Current')}: ${current == null ? '--' : secs(current)}',
       recent.isEmpty
-          ? '${tr('Letzte', 'Last')} $recentLapHistory: --'
-          : '${tr('Letzte', 'Last')} ${recent.length}: ${recent.join(' / ')}',
+          ? '${tr('Last')} $recentLapHistory: --'
+          : '${tr('Last')} ${recent.length}: ${recent.join(' / ')}',
     ];
   }
 }

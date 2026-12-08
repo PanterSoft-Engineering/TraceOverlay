@@ -33,19 +33,15 @@ class _WidgetManageDialogState extends State<WidgetManageDialog> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(tr('Alle Widgets entfernen?', 'Remove all widgets?')),
-        content: Text(tr(
-            '${widget.state.widgets.length} Widgets werden gelöscht. '
-                'Das lässt sich nicht rückgängig machen.',
-            '${widget.state.widgets.length} widgets will be deleted. '
-                'This cannot be undone.')),
+        title: Text(tr('Remove all widgets?')),
+        content: Text(tr('{length} widgets will be deleted. This cannot be undone.', {'length': widget.state.widgets.length})),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(tr('Abbrechen', 'Cancel'))),
+              child: Text(tr('Cancel'))),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(tr('Entfernen', 'Remove'))),
+              child: Text(tr('Remove'))),
         ],
       ),
     );
@@ -61,18 +57,18 @@ class _WidgetManageDialogState extends State<WidgetManageDialog> {
       // Alle entfernen sits up here, away from Schließen, so reaching for the
       // close button cannot land on it.
       title: Row(children: [
-        Expanded(child: Text(tr('Widgets verwalten', 'Manage Widgets'))),
+        Expanded(child: Text(tr('Manage Widgets'))),
         TextButton.icon(
           onPressed: state.widgets.isEmpty ? null : _confirmClear,
           icon: const AppIcon(AppIcons.deleteAll, size: 18),
-          label: Text(tr('Alle entfernen', 'Remove All')),
+          label: Text(tr('Remove All')),
         ),
       ]),
       content: SizedBox(
         width: 620,
         height: 460,
         child: state.widgets.isEmpty
-            ? Center(child: Text(tr('Keine Widgets platziert', 'No widgets placed')))
+            ? Center(child: Text(tr('No widgets placed')))
             : ListView.separated(
                 itemCount: state.widgets.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
@@ -93,17 +89,17 @@ class _WidgetManageDialogState extends State<WidgetManageDialog> {
                     ),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(
-                        tooltip: tr('Bearbeiten', 'Edit'),
+                        tooltip: tr('Edit'),
                         icon: const AppIcon(AppIcons.tune),
                         onPressed: () => _edit(w),
                       ),
                       IconButton(
-                        tooltip: tr('Duplizieren', 'Duplicate'),
+                        tooltip: tr('Duplicate'),
                         icon: const AppIcon(AppIcons.duplicate),
                         onPressed: () => _duplicate(w),
                       ),
                       IconButton(
-                        tooltip: tr('Entfernen', 'Remove'),
+                        tooltip: tr('Remove'),
                         icon: const AppIcon(AppIcons.delete),
                         onPressed: () {
                           state.removeWidget(w.id);
@@ -118,7 +114,7 @@ class _WidgetManageDialogState extends State<WidgetManageDialog> {
       actions: [
         FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(tr('Schließen', 'Close'))),
+            child: Text(tr('Close'))),
       ],
     );
   }

@@ -578,7 +578,7 @@ class OverlayRenderer extends StatelessWidget {
         children: [
           if (spec.flag('show_lap_number', true))
             Text(
-              '${tr('Runde', 'Lap')} '
+              '${tr('Lap')} '
               '${info?.current == null ? '--' : info!.completed + 1}',
               style: _overlayText(
                 small,
@@ -1711,7 +1711,7 @@ class CoursePainter extends CustomPainter {
     if (c == null || c.isEmpty) {
       _label(
         canvas,
-        tr('Keine GPS-Daten', 'No GPS data'),
+        tr('No GPS data'),
         size.center(Offset.zero),
         Colors.white38,
         12,

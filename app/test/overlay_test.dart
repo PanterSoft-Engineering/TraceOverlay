@@ -266,7 +266,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       await edit(tester);
-      await tester.tap(find.text('Übernehmen'));
+      await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
       return saved;
     }
@@ -276,7 +276,7 @@ void main() {
     testWidgets('signal fields get a searchable picker', (tester) async {
       await pumpField(tester, {'name': 's', 'type': 'signal', 'label': 'Signal'});
       expect(find.byType(Autocomplete<String>), findsOneWidget);
-      expect(find.text('Keine MF4-Datei geladen'), findsOneWidget);
+      expect(find.text('No MF4 file loaded'), findsOneWidget);
     });
 
     testWidgets('bool fields get a switch reflecting the default',
@@ -301,8 +301,8 @@ void main() {
 
     testWidgets('colour fields offer swatches', (tester) async {
       await pumpField(tester,
-          {'name': 'c', 'type': 'color', 'label': 'Farbe', 'default': '#FF6B1A'});
-      expect(find.text('Farbe'), findsOneWidget);
+          {'name': 'c', 'type': 'color', 'label': 'Color', 'default': '#FF6B1A'});
+      expect(find.text('Color'), findsOneWidget);
       expect(find.byType(InkWell), findsWidgets);
     });
 

@@ -121,7 +121,7 @@ void main() {
       await pumpAt(tester, const Size(900, 600),
           DashScreen(state: s, playback: VideoPlayback.detached(s)));
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('Verschiebe-Modus'), findsOneWidget);
+      expect(find.textContaining('Move mode'), findsOneWidget);
     });
   });
 

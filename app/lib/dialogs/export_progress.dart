@@ -30,7 +30,7 @@ class ExportProgressDialog extends StatelessWidget {
       // it; cancelling is the only way out.
       canPop: false,
       child: AlertDialog(
-        title: Text(tr('Video wird exportiert', 'Exporting video')),
+        title: Text(tr('Exporting video')),
         content: ValueListenableBuilder<ExportProgress?>(
           valueListenable: progress,
           builder: (context, p, _) => SizedBox(
@@ -46,9 +46,8 @@ class ExportProgressDialog extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(p == null
-                      ? tr('Vorbereiten…', 'Preparing…')
-                      : tr('Bild ${p.frame} von ${p.total}',
-                          'Frame ${p.frame} of ${p.total}')),
+                      ? tr('Preparing…')
+                      : tr('Frame {frame} of {total}', {'frame': p.frame, 'total': p.total})),
                   Text(p == null
                       ? ''
                       : '${(p.fraction * 100).toStringAsFixed(1)} %'),
@@ -59,8 +58,7 @@ class ExportProgressDialog extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                      tr('noch etwa ${duration(p!.remaining!)}',
-                          'about ${duration(p.remaining!)} left'),
+                      tr('about {duration} left', {'duration': duration(p!.remaining!)}),
                       style: Theme.of(context).textTheme.labelSmall),
                 ),
               ],
@@ -69,7 +67,7 @@ class ExportProgressDialog extends StatelessWidget {
         ),
         actions: [
           TextButton(
-              onPressed: onCancel, child: Text(tr('Abbrechen', 'Cancel'))),
+              onPressed: onCancel, child: Text(tr('Cancel'))),
         ],
       ),
     );

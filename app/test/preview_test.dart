@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> f(String name, String type, {Object? def}) => {
       'name': name, 'label': name, 'type': type, 'default': def,
-      'group': 'Allgemein', 'description': '', 'options': const [],
+      'group': 'General', 'description': '', 'options': const [],
       'min': null, 'max': null, 'required': false,
     };
 
