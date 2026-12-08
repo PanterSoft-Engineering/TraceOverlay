@@ -137,9 +137,12 @@ def notarize(dmg: Path):
     """App Store Connect API key auth; APPLE_API_KEY holds the .p8 text."""
     key = BUILD / "AuthKey.p8"
     key.write_text(os.environ["APPLE_API_KEY"])
-    run("xcrun", "notarytool", "submit", dmg, "--wait",
-        "--key", key, "--key-id", os.environ["APPLE_API_KEY_ID"],
-        "--issuer", os.environ["APPLE_API_ISSUER"])
+    try:
+        run("xcrun", "notarytool", "submit", dmg, "--wait",
+            "--key", key, "--key-id", os.environ["APPLE_API_KEY_ID"],
+            "--issuer", os.environ["APPLE_API_ISSUER"])
+    finally:
+        key.unlink()  # the self-hosted Mac keeps its work folder
     run("xcrun", "stapler", "staple", dmg)
 
 
