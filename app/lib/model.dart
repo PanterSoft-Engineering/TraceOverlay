@@ -66,9 +66,9 @@ class WidgetSpec {
   Map<String, dynamic> params;
 
   /// Widget-wide data-processing code. A sibling of `parameters` in the .cfg,
-  /// not one of them -- that is where the PyQt build writes it, and dropping
-  /// it here once silently deleted the code out of configs made there. Only
-  /// PyQt writes it; this build edits [fieldCode] instead.
+  /// not one of them -- that is where the earlier PyQt version writes it, and
+  /// dropping it here once silently deleted the code out of configs made there.
+  /// Only that version writes it; this app edits [fieldCode] instead.
   String code;
 
   /// Per signal field, the code that computes that field's channel. Each
@@ -303,7 +303,8 @@ class AppState extends ChangeNotifier {
       '$derivedPrefix$widgetId.$field';
 
   /// Runs a widget-wide snippet, publishing every array it assigns as a
-  /// channel named `= <variable>`. Only PyQt configs still carry one.
+  /// channel named `= <variable>`. Only configs of the earlier PyQt version
+  /// carry one.
   Future<List<String>> publishProcessed(String code) async {
     final outs = await bridge!.process(code);
     final names = [for (final n in outs.keys) '$derivedPrefix$n'];

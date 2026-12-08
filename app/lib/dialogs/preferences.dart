@@ -4,8 +4,7 @@ import '../app_icons.dart';
 import '../l10n.dart';
 import '../model.dart';
 
-/// Preferences, with the PyQt build's four tabs: Erscheinungsbild, Allgemein,
-/// Zuletzt verwendet, Export.
+/// Preferences in four tabs: Appearance, General, Recent, Export.
 ///
 /// Values live in the Python settings file, so the export code reads exactly
 /// what was set here rather than a second copy of the same choices.

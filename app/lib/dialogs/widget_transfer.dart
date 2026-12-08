@@ -8,8 +8,8 @@ import '../app_icons.dart';
 import '../l10n.dart';
 import '../model.dart';
 
-/// Import/export of widget layouts, matching the PyQt build's JSON so files
-/// move between the two apps.
+/// Import/export of widget layouts, in the JSON of the earlier PyQt version so
+/// its files still load.
 ///
 /// Version "1.0", `widget_configs` + `widget_positions`, is what
 /// `MainWindow._create_export_data` writes; changing either key breaks files
@@ -65,7 +65,7 @@ class WidgetTransfer {
   }
 }
 
-/// Preset chooser, mirroring the PyQt `load_widget_preset` flow: pick one, see
+/// Preset chooser: pick one, see
 /// how many widgets and how many signals still need assigning, then confirm.
 class PresetDialog extends StatelessWidget {
   const PresetDialog({super.key, required this.presets});

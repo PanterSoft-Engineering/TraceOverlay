@@ -99,7 +99,7 @@ class _MainWindowState extends State<MainWindow> {
   late final AppState _state = widget.state ?? AppState();
   late final VideoPlayback _playback = widget.playback ?? VideoPlayback(_state);
 
-  /// 0 = Sync, 1 = Dash -- same order as the PyQt QStackedWidget.
+  /// 0 = Sync, 1 = Dash.
   int _screen = 0;
 
   @override
@@ -401,8 +401,7 @@ class _MainWindowState extends State<MainWindow> {
     );
     if (ok != true) return;
     for (final w in chosen.widgets) {
-      // Preset ids collide with whatever is already placed; the PyQt build
-      // suffixes them the same way.
+      // Preset ids collide with whatever is already placed: suffix them.
       _state.addWidget(
         WidgetSpec(
           id: _state.uniqueId('${w['widget_id'] ?? 'preset_widget'}'),

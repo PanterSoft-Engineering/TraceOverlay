@@ -215,8 +215,8 @@ def process(code: str) -> dict:
 
     Every channel the code mentions is bound as a numpy array on a common time
     base, the code runs once, and every array it leaves behind comes back as a
-    curve. The PyQt build re-executes the same snippet per frame; here it runs
-    once per file and the UI interpolates the result like any other channel.
+    curve. It runs once per file and the UI interpolates the result like any
+    other channel.
     """
     if not _names():
         raise RuntimeError("no MF4 loaded")
@@ -380,8 +380,8 @@ def course_path(lat_signal: str, lon_signal: str, color_signal: str = "",
     # calculate_bounds treats zoom_percent as a *quantile*, which on a real lap
     # throws away the ends of the track, not just bad fixes: at the default 95
     # on a real log, 348 of 4439 points land outside the box and y reaches
-    # 5.3. The PyQt scene does not clip so the overflow just draws over its
-    # neighbours; clipping it turns the same data into a cut-off track.
+    # 5.3. Clipping that overflow would turn the same data into a cut-off
+    # track.
     proj.calculate_bounds(lats, lons, zoom_percent=100)
     _zoom_view(proj, zoom_percent)
     xs, ys = (np.broadcast_to(np.asarray(a, dtype=np.float32), t.shape).copy()
@@ -510,8 +510,8 @@ def export_plan(video_path: str, output_path: str, settings: dict | None = None,
     """
     Everything the UI needs to run an export: the ffmpeg argv and the timeline.
 
-    FFmpeg does the compositing here, rather than the UI painting overlays onto
-    decoded frames as the PyQt build does. The UI has the widgets but not the
+    FFmpeg does the compositing, rather than the UI painting overlays onto
+    decoded frames. The UI has the widgets but not the
     video pixels, so it renders *only* the overlays -- transparent RGBA at the
     output size -- and pipes them in as a second input for an ``overlay``
     filter. FFmpeg decodes the source and carries its audio across untouched.
@@ -692,9 +692,8 @@ def _drop_stray_fixes(lats, lons):
     Barcelona track whose own points span 190 m. They stretch the bounds by
     four orders of magnitude, so the course collapses into a corner.
 
-    The PyQt build hid this rather than fixing it: its quantile crop excluded
-    them from the *bounds* (they are under 1 % of the file), and its scene does
-    not clip, so the strays drew off-widget where nobody saw them.
+    A quantile crop of the bounds alone hides them only while nothing clips:
+    they are under 1 % of the file and draw off-widget.
     """
     mid_lat, mid_lon = np.median(lats), np.median(lons)
     km = np.hypot(lats - mid_lat,

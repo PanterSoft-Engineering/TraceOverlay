@@ -572,9 +572,9 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
     if (_fieldCode.containsKey(f.name)) return _processedField(f);
     final names = [
       for (final s in widget.state.signals) s.name,
-      // Channels from a PyQt config's widget-wide code. A field's own
-      // channel is named `= <widget>.<field>` and belongs to that field
-      // alone, so it is never offered here.
+      // Channels from widget-wide code in configs of the earlier PyQt
+      // version. A field's own channel is named `= <widget>.<field>` and
+      // belongs to that field alone, so it is never offered here.
       ...widget.state.curves.keys.where(
         (k) => k.startsWith(derivedPrefix) && !k.contains('.'),
       ),
@@ -590,7 +590,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
       onSelected: (v) => setState(() {
         _values[f.name] = v;
         // Limits follow the signal: picking a different channel with the
-        // checkbox on should refill them, as the PyQt dialog does.
+        // checkbox on should refill them.
         if (autoLimits) applyAutoLimits();
       }),
       fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(

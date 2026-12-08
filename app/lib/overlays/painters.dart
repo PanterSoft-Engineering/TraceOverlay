@@ -51,8 +51,7 @@ double _indicatorLabelHeight(WidgetSpec spec) {
   return (d * 0.28 < 9 ? 9.0 : d * 0.28) * 1.6 + 8;
 }
 
-/// The PyQt build's palette (`widgets/design_constants.py`), so a widget that
-/// moved over looks like the same widget.
+/// The palette of the earlier PyQt version, so its widgets look unchanged.
 abstract final class QtColors {
   static const success = Color(0xFF00FF00);
   static const danger = Color(0xFFFF3333);
@@ -350,8 +349,7 @@ class OverlayRenderer extends StatelessWidget {
 
   /// Filtered positions over the last `retention_time` ms.
   ///
-  /// The PyQt build accumulates these as playback runs; the curves are already
-  /// in memory here, so the trail is sampled from them and survives a seek.
+  /// Sampled from the curves in memory, so the trail survives a seek.
   List<Offset> _gForceTrail() {
     final seconds = spec.num_('retention_time', 1000) / 1000;
     if (seconds <= 0) return const [];
@@ -478,7 +476,7 @@ class OverlayRenderer extends StatelessWidget {
     );
   }
 
-  /// Magnifies the video underneath, as the PyQt ZoomWidget does.
+  /// Magnifies the video underneath.
   Widget _zoom(BuildContext context) {
     final size = Size(spec.num_('width', 240), spec.num_('height', 180));
     final border = hexColor(spec.params['border_color']);
@@ -1370,7 +1368,7 @@ class GForcePainter extends CustomPainter {
       FontWeight.w500,
     ).paint(canvas, Offset(c.dx, c.dy + radius / 2 - fontSize * 1.4 - 5));
 
-    // One stroked path at a fixed alpha, as the PyQt trail item is drawn.
+    // One stroked path at a fixed alpha.
     // Discrete circles at a handful of sample times read as a flickering
     // string of beads rather than a trail.
     if (trail.length > 1) {
@@ -1537,9 +1535,8 @@ class ShiftLightPainter extends CustomPainter {
 /// window ending at the current position, y fixed to the configured range, and
 /// the range printed with signal 1's unit.
 ///
-/// The PyQt build accumulates points as playback advances and refills the
-/// window after a seek; here the whole curve is already in memory, so the
-/// window is sampled directly and a seek needs no special case.
+/// The whole curve is in memory, so the window is sampled directly and a seek
+/// needs no special case.
 class ChartPainter extends CustomPainter {
   ChartPainter(this.spec, this.curves, this.dataTime, this.unitOf);
 

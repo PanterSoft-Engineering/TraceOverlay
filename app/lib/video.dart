@@ -8,8 +8,7 @@ import 'l10n.dart';
 
 /// Owns the single video pipeline both screens share.
 ///
-/// One player for the whole app, not one per screen: the PyQt build kept two
-/// and had to pause each when switching screens to stop them drifting apart.
+/// One player for the whole app, not one per screen: two players drift apart.
 ///
 /// [VideoPlayback.detached] builds the same object without native media_kit,
 /// which cannot load under `flutter_test`. Widget tests use it to render the
@@ -143,8 +142,7 @@ class VideoPlayback extends ChangeNotifier {
     return seek(_clamp(to));
   }
 
-  /// Jumps by [seconds]. The PyQt build binds this to the left and right
-  /// arrows at ten seconds a press.
+  /// Jumps by [seconds].
   Future<void> scrub(double seconds) =>
       seek(_clamp(position + Duration(microseconds: (seconds * 1e6).round())));
 
@@ -163,8 +161,8 @@ class VideoPlayback extends ChangeNotifier {
   /// Aspect-fit rectangle of the video inside [box] (letterbox or pillarbox).
   ///
   /// Overlay positions are relative to *this* rectangle, not the window, which
-  /// is what makes a saved layout survive resizing -- same contract as the
-  /// PyQt build, and why its .cfg files transfer unchanged.
+  /// is what makes a saved layout survive resizing -- the same contract as the
+  /// earlier PyQt version, so its .cfg files load unchanged.
   Rect displayRect(Size box) {
     final w = videoSize.width, h = videoSize.height;
     if (w <= 0 || h <= 0 || box.isEmpty) return Offset.zero & box;

@@ -11,8 +11,8 @@ import '../video.dart';
 /// The dash: video with the configured overlay widgets on top.
 ///
 /// Overlay positions are relative to the *displayed* video rectangle, not the
-/// window, so a layout survives resizing and letterboxing -- same contract as
-/// the PyQt build, and the reason saved .cfg files transfer between them.
+/// window, so a layout survives resizing and letterboxing -- the same contract
+/// as the earlier PyQt version, so its .cfg files load unchanged.
 class DashScreen extends StatelessWidget {
   const DashScreen({
     super.key,
@@ -128,7 +128,7 @@ class _Overlay extends StatelessWidget {
   final VideoPlayback playback;
 
   /// Renders the video shifted and scaled so the region beneath the widget
-  /// fills it -- the PyQt zoom widget grabs the same pixels off the scene.
+  /// fills it.
   Widget _magnify(Size box) {
     final m = spec.num_('magnification', 2).clamp(1.0, 20.0);
     final topLeft = Offset(

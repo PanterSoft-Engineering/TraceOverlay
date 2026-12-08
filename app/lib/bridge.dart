@@ -340,7 +340,7 @@ class Bridge {
     ];
   }
 
-  /// Shipped widget presets, as the PyQt `load_widget_preset` reads them.
+  /// Shipped widget presets.
   Future<List<Preset>> presets() async {
     final r = await call('presets');
     return [
@@ -674,8 +674,7 @@ class CoursePath {
   /// The three overlay lines `LapTracker.format_overlay_text` produces.
   ///
   /// Best is the session best over the whole file, not just the laps driven so
-  /// far -- that is what the PyQt build shows, because the crossings are
-  /// precomputed before playback starts.
+  /// far, because the crossings are precomputed before playback starts.
   List<String> overlayLines(double time) {
     String secs(double v) => '${v.toStringAsFixed(2)}s';
 

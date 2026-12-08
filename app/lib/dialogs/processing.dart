@@ -8,8 +8,7 @@ import '../app_icons.dart';
 import '../model.dart';
 import '../l10n.dart';
 
-/// Python highlighting, in the colours `PythonSyntaxHighlighter` uses in the
-/// PyQt dialog this replaces.
+/// Python syntax highlighting.
 ///
 /// Rules are tried in order and the first one to claim a character keeps it,
 /// so a keyword inside a comment or a string stays the colour of its

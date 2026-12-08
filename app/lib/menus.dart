@@ -50,8 +50,7 @@ String shortcutLabel(SingleActivator a) {
   ].join('+');
 }
 
-/// The application menu bar, mirroring the PyQt build:
-/// Datei · Bearbeiten · Ansicht · Widgets · Wiedergabe.
+/// The application menu bar: File · Edit · View · Widgets · Playback.
 ///
 /// Uses [PlatformMenuBar] so macOS gets the real system menu bar at the top of
 /// the screen rather than an in-window imitation; on Windows and Linux the

@@ -13,8 +13,7 @@ import '../l10n.dart';
 
 /// Sync screen: video above, one signal charted below, and the Sync button.
 ///
-/// Mirrors the PyQt `SyncScreen` + `ChartWidget`: a single signal selector,
-/// click the chart to select the nearest recorded point, then Sync sets
+/// Click the chart to select the nearest recorded point, then Sync sets
 /// `offset = data − video`. Sync stays disabled until a point is selected,
 /// because there is no data timestamp to sync against before that.
 class SyncScreen extends StatefulWidget {
@@ -305,8 +304,7 @@ class SyncScreenState extends State<SyncScreen> {
       builder: (context, constraints) {
         final plot = Offset.zero & constraints.biggest;
         return Listener(
-          // Wheel zooms about the pointer, drag pans, click picks a point:
-          // the same handling a pyqtgraph PlotWidget gives the PyQt build.
+          // Wheel zooms about the pointer, drag pans, click picks a point.
           onPointerSignal: (e) {
             if (e is PointerScrollEvent && plot.width > 0) {
               zoom(e.scrollDelta.dy > 0 ? 1.25 : 0.8,
@@ -537,7 +535,7 @@ class ChartPainter extends CustomPainter {
       old.t1 != t1;
 }
 
-/// The video position on the data clock, the PyQt `display_marker` line.
+/// The video position on the data clock.
 ///
 /// Repaints straight off [AppState.clock] -- no rebuild, and nothing else in
 /// the chart is touched.

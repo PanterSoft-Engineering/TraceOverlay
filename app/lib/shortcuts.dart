@@ -14,8 +14,7 @@ import 'video.dart';
 /// under the user's finger differs by platform for the same source line.
 ///
 /// Held at the window rather than on the video so the keys work on both
-/// screens without either having to hold focus, which is what the PyQt build
-/// spends `setFocus()` calls achieving.
+/// screens without either having to hold focus.
 class PlaybackShortcuts extends StatefulWidget {
   const PlaybackShortcuts({
     super.key,
