@@ -1,0 +1,205 @@
+[
+ {
+  "name": "Bat charge",
+  "path": "assets/icons/bat_charge.png",
+  "source": "TraceOverlay",
+  "license": "MIT",
+  "license_file": "LICENSE"
+ },
+ {
+  "name": "Fan",
+  "path": "assets/icons/fan.png",
+  "source": "TraceOverlay",
+  "license": "MIT",
+  "license_file": "LICENSE"
+ },
+ {
+  "name": "Fan 2",
+  "path": "assets/icons/fan_2.png",
+  "source": "TraceOverlay",
+  "license": "MIT",
+  "license_file": "LICENSE"
+ },
+ {
+  "name": "High voltage",
+  "path": "assets/icons/high-voltage.png",
+  "source": "TraceOverlay",
+  "license": "MIT",
+  "license_file": "LICENSE"
+ },
+ {
+  "name": "Steering wheel",
+  "path": "assets/icons/steeringWheel.png",
+  "source": "TraceOverlay",
+  "license": "MIT",
+  "license_file": "LICENSE"
+ },
+ {
+  "name": "Arrow big up",
+  "path": "assets/icons/tabler/arrow-big-up.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Arrow up circle",
+  "path": "assets/icons/tabler/arrow-up-circle.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Battery charging",
+  "path": "assets/icons/tabler/battery-charging.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Bolt",
+  "path": "assets/icons/tabler/bolt.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Car fan",
+  "path": "assets/icons/tabler/car-fan.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Car suspension",
+  "path": "assets/icons/tabler/car-suspension.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Car turbine",
+  "path": "assets/icons/tabler/car-turbine.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Car",
+  "path": "assets/icons/tabler/car.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Compass",
+  "path": "assets/icons/tabler/compass.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Drone",
+  "path": "assets/icons/tabler/drone.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Engine",
+  "path": "assets/icons/tabler/engine.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Flag 3",
+  "path": "assets/icons/tabler/flag-3.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Gauge",
+  "path": "assets/icons/tabler/gauge.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Gps",
+  "path": "assets/icons/tabler/gps.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Helmet",
+  "path": "assets/icons/tabler/helmet.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Manual gearbox",
+  "path": "assets/icons/tabler/manual-gearbox.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Motorbike",
+  "path": "assets/icons/tabler/motorbike.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Navigation",
+  "path": "assets/icons/tabler/navigation.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Plane",
+  "path": "assets/icons/tabler/plane.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Propeller",
+  "path": "assets/icons/tabler/propeller.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Steering wheel",
+  "path": "assets/icons/tabler/steering-wheel.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Temperature",
+  "path": "assets/icons/tabler/temperature.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Wheel",
+  "path": "assets/icons/tabler/wheel.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ },
+ {
+  "name": "Wind",
+  "path": "assets/icons/tabler/wind.png",
+  "source": "Tabler Icons 3.56.0, https://tabler.io/icons",
+  "license": "MIT",
+  "license_file": "assets/icons/tabler/LICENSE"
+ }
+]

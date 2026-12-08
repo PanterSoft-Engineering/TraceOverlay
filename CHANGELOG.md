@@ -3,6 +3,8 @@
 ## Unreleased
 
 - English is now the default UI language. German stays available, and further languages are one JSON file each in `app/assets/l10n/` (see README → Translations). Error messages from data processing are translated too.
+- Symbol library for image fields: the app's own symbols plus 24 Tabler Icons (MIT), each listed with its license.
+- Removed the unused drag symbol; image fields no longer offer SVG, which the overlay cannot draw.
 
 ## 1.0.1 - 2026-12-08
 

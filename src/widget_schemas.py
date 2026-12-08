@@ -208,7 +208,7 @@ SCHEMAS: dict[str, list[FieldDef]] = {
     'Rotation Widget': [
         signal_field('signal_name', 'Signal', required=False,
                      description='Empty = fixed image, e.g. a logo.'),
-        file_field('image_path', 'Image path', file_filter='Images (*.png *.jpg *.jpeg *.svg)'),
+        file_field('image_path', 'Image path', file_filter='Images (*.png *.jpg *.jpeg *.webp)'),
         int_field('width', 'Width', default=100, min_val=20, max_val=1000),
         int_field('height', 'Height', default=100, min_val=20, max_val=1000),
         float_field('max_angle_left', 'Max angle left', default=-90, min_val=-360, max_val=0),

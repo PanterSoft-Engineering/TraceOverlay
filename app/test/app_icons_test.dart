@@ -9,7 +9,7 @@ const glyphs = [
   AppIcons.move, AppIcons.dashboardAdd, AppIcons.file, AppIcons.clearAll,
   AppIcons.deleteAll, AppIcons.tune, AppIcons.duplicate, AppIcons.delete,
   AppIcons.imageMissing, AppIcons.add, AppIcons.folderOpen, AppIcons.formula,
-  AppIcons.check, AppIcons.search,
+  AppIcons.check, AppIcons.search, AppIcons.symbols,
 ];
 
 /// Finds a [AppIcon] by glyph, as `find.byIcon` does for [Icon].

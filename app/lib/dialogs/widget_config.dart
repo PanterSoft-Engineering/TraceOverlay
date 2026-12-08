@@ -10,6 +10,7 @@ import '../app_icons.dart';
 import '../model.dart';
 import '../overlays/painters.dart';
 import 'processing.dart';
+import 'symbol_library.dart';
 import '../l10n.dart';
 
 /// Config form generated from the widget's Python schema.
@@ -494,7 +495,18 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
       decoration: InputDecoration(
         labelText: f.label,
         helperText: f.description.isEmpty ? null : f.description,
-        suffixIcon: IconButton(
+        suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+          IconButton(
+            icon: const AppIcon(AppIcons.symbols),
+            tooltip: tr('Symbol library'),
+            onPressed: () async {
+              final path = await pickSymbol(context);
+              if (path == null) return;
+              ctl.text = path;
+              setState(() => _values[f.name] = path);
+            },
+          ),
+          IconButton(
           icon: const AppIcon(AppIcons.folderOpen),
           tooltip: tr('Choose file'),
           onPressed: () async {
@@ -504,7 +516,8 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
               acceptedTypeGroups: [
                 XTypeGroup(
                   label: tr('Image'),
-                  extensions: const ['png', 'jpg', 'jpeg', 'svg', 'webp'],
+                  // No svg: the overlay draws with Image.file, which cannot.
+                  extensions: const ['png', 'jpg', 'jpeg', 'webp'],
                 ),
               ],
             );
@@ -513,6 +526,7 @@ class WidgetConfigDialogState extends State<WidgetConfigDialog> {
             setState(() => _values[f.name] = file.path);
           },
         ),
+        ]),
       ),
       onChanged: (v) => setState(() => _values[f.name] = v),
     );

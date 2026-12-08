@@ -4,6 +4,8 @@
 #   app_icon_debug.svg -> macOS AppIcon-Debug set + Windows debug .ico (debug builds,
 #                         so a locally-run debug build is visually distinct from CI's release)
 #   <name>.svg         -> assets/icons/<name>.png (overlay images, at the SVG's own size)
+#   tabler/<name>.svg  -> assets/icons/tabler/<name>.png (512 px, light strokes)
+#   assets/icons/symbols.json: the symbol library index the app shows
 # Needs cairosvg (`pip install cairosvg`) and ImageMagick (`magick`).
 # The in-app UI icons are Dart paths in app/lib/app_icons.dart, not built here.
 set -euo pipefail
@@ -32,4 +34,15 @@ for f in "$src"/*.svg; do
   [ "$name" = app_icon_debug ] && continue
   cairosvg "$f" -o "assets/icons/$name.png"
 done
+
+# Tabler Icons (MIT, assets/icons/src/tabler/LICENSE): outline strokes in
+# currentColor, drawn light so they read on video.
+mkdir -p assets/icons/tabler
+cp "$src/tabler/LICENSE" assets/icons/tabler/LICENSE
+for f in "$src"/tabler/*.svg; do
+  sed 's/currentColor/#F2F3F5/' "$f" |
+    cairosvg - --output-width 512 --output-height 512 -o "assets/icons/tabler/$(basename "$f" .svg).png"
+done
+
+python3 scripts/symbols_index.py
 echo "icons built"

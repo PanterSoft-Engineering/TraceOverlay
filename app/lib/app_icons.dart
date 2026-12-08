@@ -80,6 +80,7 @@ abstract final class AppIcons {
   static const AppGlyph formula = _formula;
   static const AppGlyph check = _check;
   static const AppGlyph search = _search;
+  static const AppGlyph symbols = _symbols;
 }
 
 /// Polyline through x,y pairs.
@@ -184,6 +185,15 @@ void _dashboardAdd(Canvas c, Paint line, Paint fill) {
     ..drawRRect(RRect.fromLTRBR(4, 13.5, 10.5, 20, r), line)
     ..drawLine(const Offset(16.75, 13.5), const Offset(16.75, 20), line)
     ..drawLine(const Offset(13.5, 16.75), const Offset(20, 16.75), line);
+}
+
+void _symbols(Canvas c, Paint line, Paint fill) {
+  const r = Radius.circular(1.5);
+  c
+    ..drawRRect(RRect.fromLTRBR(4, 4, 10.5, 10.5, r), line)
+    ..drawRRect(RRect.fromLTRBR(13.5, 4, 20, 10.5, r), line)
+    ..drawRRect(RRect.fromLTRBR(4, 13.5, 10.5, 20, r), line)
+    ..drawRRect(RRect.fromLTRBR(13.5, 13.5, 20, 20, r), line);
 }
 
 void _file(Canvas c, Paint line, Paint fill) => c

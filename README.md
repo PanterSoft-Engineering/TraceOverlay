@@ -14,6 +14,7 @@
 - 📊 Custom dashboard widgets (chart, bar, indicator, text, g-force, course, rotation)
 - 🎨 Export video with rendered signal overlays, hardware-accelerated
 - 🔄 Precise timestamp sync between video and data
+- 🖼️ Symbol library for image widgets (own symbols and [Tabler Icons](https://tabler.io/icons), all MIT)
 - 💾 Save/load widget layouts as `.cfg` projects. A project can hold Python processing code, which runs with your rights: on load the app asks before running it.
 
 ## Download
