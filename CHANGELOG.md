@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 - 2026-12-08
 
 - Gauge style and clock mode are now stored in English ("Three-quarter", "Clock time (MF4)"). Files saved with 1.1.0 or earlier load unchanged; files saved now show those widgets with the default style or mode in 1.1.0 and earlier.
 
