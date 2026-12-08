@@ -35,14 +35,38 @@ jobs:
           .venv/bin/python -m pytest
       - run: flutter pub get && flutter analyze && flutter test
         working-directory: app
+  # Prefers the self-hosted Mac (labels self-hosted, macOS, ARM64) when it is
+  # online and idle, else the hosted macos-latest. Listing the org runners needs
+  # a fine-grained token with org permission "Self-hosted runners: read" in
+  # the secret RUNNER_STATUS_TOKEN; without it the hosted runner is used. The
+  # org runner group must allow public repositories, or the job never starts.
+  runners:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      macos: ${{ steps.pick.outputs.macos }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+        run: |
+          macos='"macos-latest"'
+          if [ -n "$GH_TOKEN" ] && gh api "orgs/$GITHUB_REPOSITORY_OWNER/actions/runners" --jq \
+              '[.runners[] | select(.status == "online" and (.busy | not))
+                | select([.labels[].name] | contains(["self-hosted", "macOS", "ARM64"]))]
+                | length > 0' | grep -qx true; then
+            macos='["self-hosted", "macOS", "ARM64"]'
+          fi
+          echo "macOS build runs on: $macos"
+          echo "macos=$macos" >> "$GITHUB_OUTPUT"
   build:
-    needs: test
+    needs: [test, runners]
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false  # one broken platform must not hide the others
       matrix:
         os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.runners.outputs.macos) || matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with: {persist-credentials: false}
@@ -78,7 +102,9 @@ jobs:
           security unlock-keychain -p "$pw" "$kc"
           security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$kc"
           security set-key-partition-list -S apple-tool:,apple: -k "$pw" "$kc"
-          security list-keychains -d user -s "$kc" login.keychain
+          # Prepend, keep the rest: on the self-hosted Mac this is a real user.
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          echo "BUILD_KEYCHAIN=$kc" >> "$GITHUB_ENV"
           rm "$RUNNER_TEMP/cert.p12"
           echo "MACOS_SIGN_IDENTITY=Developer ID Application" >> "$GITHUB_ENV"
       - run: python -m pip install -r requirements.txt pyinstaller imageio-ffmpeg
@@ -89,6 +115,8 @@ jobs:
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
         shell: bash
         run: python ci/package.py "$VERSION"
+      - if: always() && env.BUILD_KEYCHAIN != ''
+        run: security delete-keychain "$BUILD_KEYCHAIN"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with: {name: "${{ matrix.os }}", path: "dist/*", if-no-files-found: error}
   release:
