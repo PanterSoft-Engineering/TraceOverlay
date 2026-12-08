@@ -39,8 +39,8 @@ class FieldDef:
         min_val:       lower limit of int/float fields
         max_val:       upper limit of int/float fields
         step:          increment of int/float fields
-        options:       the values a combo field stores
-        option_labels: English display text per option, if it differs
+        options:       the English values a combo field stores; the UI translates them
+        translate_options: False for proper names (palettes) the UI shows as stored
         group:         dialog tab the field sits on
         description:   help text under the field
         required:      the field must be filled
@@ -54,8 +54,7 @@ class FieldDef:
     max_val: float | None = None
     step: float | None = None
     options: list[str] = field(default_factory=list)
-    # English display text per option; the option itself is what configs store.
-    option_labels: list[str] = field(default_factory=list)
+    translate_options: bool = True
     group: str | None = None
     description: str = ""
     required: bool = False
@@ -125,11 +124,11 @@ def text_field(name: str, label: str, default: str = "", *,
 
 def combo_field(name: str, label: str, options: list[str], default: str = "", *,
                 group: str | None = None, description: str = "",
-                option_labels: list[str] | None = None) -> FieldDef:
+                translate_options: bool = True) -> FieldDef:
     """A field with fixed options."""
     return FieldDef(
         name=name, field_type='combo', label=label, default=default or (options[0] if options else ""),
-        options=options, option_labels=option_labels or [], group=group,
+        options=options, translate_options=translate_options, group=group,
         description=description,
     )
 

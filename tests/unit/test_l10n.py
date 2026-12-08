@@ -14,7 +14,7 @@ CATALOGS = sorted((Path(__file__).resolve().parents[2] / "app/assets/l10n").glob
 def schema_strings():
     for fields in widget_schemas.SCHEMAS.values():
         for f in fields:
-            yield from (f.label, f.description, f.group or "", *f.option_labels)
+            yield from (f.label, f.description, f.group or "", *(f.options if f.translate_options else ()))
 
 
 def test_every_catalog_translates_the_schema():

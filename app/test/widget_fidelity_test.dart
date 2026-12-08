@@ -220,7 +220,7 @@ void main() {
             'needle_color': '#FF3333',
             'text_color': '#FFFFFF',
             'bg_color': '#1A1A1A',
-            'style': 'Dreiviertel',
+            'style': 'Three-quarter',
             ...?o,
           },
         );
@@ -276,7 +276,7 @@ void main() {
       // Qt measures angles counter-clockwise with y up, Flutter clockwise with
       // y down. Negating the sweep as well as the start made the coloured arc
       // grow backwards round the dial.
-      // Half scale on a 0..200 dial. A Dreiviertel gauge starts at 225 deg
+      // Half scale on a 0..200 dial. A three-quarter gauge starts at 225 deg
       // (lower left) and sweeps 270 deg, so at half it has just reached the
       // top and the right-hand side is still bare. Centre (100,100), arc
       // radius 80, stroke 8.
@@ -374,7 +374,7 @@ void main() {
     });
 
     test('every style renders', () async {
-      for (final style in ['Voll', 'Halbbogen', 'Dreiviertel']) {
+      for (final style in ['Full', 'Half arc', 'Three-quarter']) {
         final shot = await shoot(
             GaugePainter(gauge({'style': style}), 100, ''), const Size(200, 200));
         expect(shot.distinctColors, greaterThan(2), reason: style);

@@ -461,9 +461,7 @@ class FieldDef {
         max = (j['max'] as num?)?.toDouble(),
         step = (j['step'] as num?)?.toDouble(),
         options = [for (final o in j['options'] as List) o as String],
-        _optionLabels = [
-          for (final o in j['option_labels'] as List? ?? const []) o as String
-        ],
+        _translateOptions = j['translate_options'] as bool? ?? true,
         group = j['group'] as String?,
         _description = j['description'] as String? ?? '',
         required = j['required'] as bool? ?? false;
@@ -472,7 +470,7 @@ class FieldDef {
   final Object? defaultValue;
   final double? min, max, step;
   final List<String> options;
-  final List<String> _optionLabels;
+  final bool _translateOptions;
   final String? group;
   final String _description;
   final bool required;
@@ -482,10 +480,8 @@ class FieldDef {
   String get description => tr(_description);
 
   /// What the UI shows for [option], a value configs store as is.
-  String optionLabel(String option) {
-    final i = options.indexOf(option);
-    return tr(i >= 0 && i < _optionLabels.length ? _optionLabels[i] : option);
-  }
+  String optionLabel(String option) =>
+      _translateOptions ? tr(option) : option;
 }
 
 class WidgetType {

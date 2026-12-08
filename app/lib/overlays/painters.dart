@@ -617,8 +617,8 @@ class OverlayRenderer extends StatelessWidget {
   Widget _clock() {
     final millis = spec.flag('show_millis');
     final String text;
-    switch (spec.str('mode', 'Videozeit')) {
-      case 'Uhrzeit (MF4)':
+    switch (spec.str('mode', 'Video time')) {
+      case 'Clock time (MF4)':
         // ponytail: assumes the data clock starts at the header's start time,
         // which is how asammdf reports timestamps. Wrong for a file whose
         // master channel carries its own offset.
@@ -635,7 +635,7 @@ class OverlayRenderer extends StatelessWidget {
                 millis,
                 hours: true,
               );
-      case 'Datenzeit':
+      case 'Data time':
         text = formatClock(dataTime, millis);
       default:
         text = formatClock(dataTime - timestampOffset, millis);
@@ -751,9 +751,9 @@ class GaugePainter extends CustomPainter {
 
   /// (start, span) in degrees, 0 deg = 3 o'clock, counter-clockwise positive,
   /// as `_compute_angle_range` returns.
-  (double, double) get _angles => switch (spec.str('style', 'Dreiviertel')) {
-    'Voll' => (270.0, 360.0),
-    'Halbbogen' => (180.0, 180.0),
+  (double, double) get _angles => switch (spec.str('style', 'Three-quarter')) {
+    'Full' => (270.0, 360.0),
+    'Half arc' => (180.0, 180.0),
     _ => (225.0, 270.0),
   };
 
@@ -813,7 +813,7 @@ class GaugePainter extends CustomPainter {
     final key = [
       size.width,
       size.height,
-      spec.str('style', 'Dreiviertel'),
+      spec.str('style', 'Three-quarter'),
       spec.num_('tick_count', 10),
       spec.num_('min_value', 0),
       spec.num_('max_value', 200),

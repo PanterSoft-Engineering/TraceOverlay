@@ -13,7 +13,7 @@ final schema = <String, Map<String, dynamic>>{
   'Gauge Widget': {'signal_name': 'V', 'label': 'Speed', 'unit': 'kph', 'size': 160,
     'min_value': 0, 'max_value': 200, 'tick_count': 10, 'decimals': 0,
     'show_label': true, 'arc_color': '#00AAFF', 'needle_color': '#FF3333',
-    'text_color': '#FFFFFF', 'bg_color': '#1A1A1A', 'style': 'Dreiviertel'},
+    'text_color': '#FFFFFF', 'bg_color': '#1A1A1A', 'style': 'Three-quarter'},
   'Single Bar Widget': {'signal_name': 'V', 'bar_width': 50, 'bar_height': 100,
     'min_value': 0, 'max_value': 100, 'color': '#00FF00'},
   'Dual Bar Widget': {'signal1_name': 'V', 'signal2_name': 'V', 'signal3_name': 'V',
@@ -48,7 +48,7 @@ final schema = <String, Map<String, dynamic>>{
   'Lap Timer Widget': {'course_widget': '', 'show_delta': true,
     'show_last': true, 'show_best': true, 'show_lap_number': true,
     'text_size': 22, 'text_color': '#FFFFFF', 'show_background': true},
-  'Clock Widget': {'mode': 'Uhrzeit (MF4)', 'prefix': 'T ', 'show_millis': true,
+  'Clock Widget': {'mode': 'Clock time (MF4)', 'prefix': 'T ', 'show_millis': true,
     'text_size': 16, 'text_color': '#FFFFFF', 'show_background': true},
   'Corner Widget': {'fl_signal': 'V', 'fr_signal': 'V', 'rl_signal': 'V',
     'rr_signal': 'V', 'label': 'Reifen', 'size': 160, 'decimals': 0,
@@ -173,6 +173,21 @@ void main() {
       expect(back.id, w.id);
       expect(back.type, w.type);
       expect(back.params, w.params);
+    });
+
+    test('maps combo values stored in German (<= 1.1.0) to English', () {
+      WidgetSpec load(String key, String value) => WidgetSpec.fromConfig({
+            'widget_id': 'w', 'widget_type': 't',
+            'parameters': {key: value, 'text': 'Voll'},
+          });
+      expect(load('style', 'Voll').params['style'], 'Full');
+      expect(load('style', 'Halbbogen').params['style'], 'Half arc');
+      expect(load('style', 'Dreiviertel').params['style'], 'Three-quarter');
+      expect(load('mode', 'Videozeit').params['mode'], 'Video time');
+      expect(load('mode', 'Datenzeit').params['mode'], 'Data time');
+      expect(load('mode', 'Uhrzeit (MF4)').params['mode'], 'Clock time (MF4)');
+      // Only the combo parameters: free text that happens to match stays.
+      expect(load('style', 'Voll').params['text'], 'Voll');
     });
 
     test('reads numbers stored as int or double', () {

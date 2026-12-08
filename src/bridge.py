@@ -298,7 +298,7 @@ def widget_types() -> dict:
                 "max": f.max_val,
                 "step": f.step,
                 "options": list(f.options),
-                "option_labels": list(f.option_labels),
+                "translate_options": f.translate_options,
                 "group": f.group,
                 "description": f.description,
                 "required": f.required,

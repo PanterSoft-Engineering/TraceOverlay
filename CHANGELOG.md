@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Gauge style and clock mode are now stored in English ("Three-quarter", "Clock time (MF4)"). Files saved with 1.1.0 or earlier load unchanged; files saved now show those widgets with the default style or mode in 1.1.0 and earlier.
+
 ## 1.1.0 - 2026-12-08
 
 - English is now the default UI language. German stays available, and further languages are one JSON file each in `app/assets/l10n/` (see README → Translations). Error messages from data processing are translated too. Configurations saved with earlier versions load unchanged.

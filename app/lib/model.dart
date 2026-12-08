@@ -28,7 +28,7 @@ class WidgetSpec {
   factory WidgetSpec.fromConfig(Map<String, dynamic> j) => WidgetSpec(
         id: j['widget_id'] as String,
         type: j['widget_type'] as String,
-        params: (j['parameters'] as Map).cast<String, dynamic>(),
+        params: _legacyOptions((j['parameters'] as Map).cast<String, dynamic>()),
         code: j['processing_code'] as String? ?? '',
         fieldCode: (j['processing_fields'] as Map?)?.cast<String, String>(),
         fieldOutput:
@@ -36,6 +36,26 @@ class WidgetSpec {
         rx: _unit(j['x']),
         ry: _unit(j['y']),
       );
+
+  /// Combo values stored in German up to 1.1.0, by parameter.
+  static const _germanOptions = {
+    'style': {
+      'Voll': 'Full',
+      'Halbbogen': 'Half arc',
+      'Dreiviertel': 'Three-quarter',
+    },
+    'mode': {
+      'Videozeit': 'Video time',
+      'Datenzeit': 'Data time',
+      'Uhrzeit (MF4)': 'Clock time (MF4)',
+    },
+  };
+
+  /// Older files load with today's English combo values.
+  static Map<String, dynamic> _legacyOptions(Map<String, dynamic> params) => {
+        for (final e in params.entries)
+          e.key: _germanOptions[e.key]?[e.value] ?? e.value,
+      };
 
   /// A stored position clamped on-screen; missing or malformed is the default.
   static double _unit(Object? v) =>
