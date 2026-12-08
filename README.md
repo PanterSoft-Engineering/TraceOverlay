@@ -84,13 +84,19 @@ To add a language, copy `de.json` to `<code>.json` (e.g. `fr.json`), set `_langu
 ```
 TraceOverlay/
 ├── app/          Flutter desktop UI (screens, dialogs, overlay painters)
+│   └── assets/l10n/       UI translations, one JSON file per language
 ├── src/          Python backend
 │   ├── bridge.py          JSON-lines RPC the UI talks to
 │   ├── widget_schemas.py  Overlay widget parameters
+│   ├── legacy_labels.py   German labels of old configs (frozen)
+│   ├── hardware_encoder.py  GPU encoder detection for the export
 │   ├── widgets/           Course geometry, lap timing, field types
 │   └── prepare_video.py   CLI: join clips with ffmpeg
+├── assets/       Symbol library (icons/, symbols.json), synthetic sample data
+├── scripts/      Dependency setup, icon and sample-data generators
+├── tests/        Python tests (app/test/ has the Dart ones)
+├── benchmark/    Bridge performance benchmark (make bench)
 ├── ci/           Release packaging
-├── assets/       Icons, synthetic sample data
 └── requirements.txt
 ```
 

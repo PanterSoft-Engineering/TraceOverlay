@@ -1,11 +1,11 @@
 """
-Equirectangular-Projektion und Geo-Berechnungen für das CourseWidget.
+Equirectangular projection and geo maths of the Course Widget.
 
-Kapselt die gesamte Koordinaten-Mathematik:
-  - Lat/Lon → Pixel-Umrechnung (und invers)
-  - Bounds-Berechnung mit Quantil-Zoom
-  - Haversine-Distanzen und kumulative Streckenlänge
-  - Nächster-Punkt-Suche im Kurs
+All coordinate maths in one place:
+  - lat/lon → pixels (and back)
+  - view bounds with quantile zoom
+  - haversine distances and cumulative track length
+  - nearest point on the course
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class CourseProjection:
         lons: np.ndarray,
         zoom_percent: int = 95,
     ) -> None:
-        """Berechnet Min/Max, Quantil-View-Bounds und cos(φ₀)."""
+        """Computes min/max, quantile view bounds and cos(φ₀)."""
         self.lat_min = float(np.nanmin(lats))
         self.lat_max = float(np.nanmax(lats))
         self.lon_min = float(np.nanmin(lons))
@@ -109,7 +109,7 @@ class CourseProjection:
     def map_pixels_to_geo(
         self, x: float, y: float, width: int, height: int
     ) -> Optional[Tuple[float, float]]:
-        """(x_pixel, y_pixel) → (lat, lon) oder None."""
+        """(x_pixel, y_pixel) → (lat, lon), or None."""
         if (
             not self.is_valid
             or self._x_range is None
@@ -130,7 +130,7 @@ class CourseProjection:
         return float(lat), float(lon)
 
     # ------------------------------------------------------------------
-    # Nächster Punkt / Strecken-Prozent
+    # Nearest point / track percentage
     # ------------------------------------------------------------------
 
     def find_nearest_course_index(
@@ -140,7 +140,7 @@ class CourseProjection:
         course_lat_array: np.ndarray,
         course_lon_array: np.ndarray,
     ) -> Optional[int]:
-        """Gibt den Index des nächsten Kurspunkts zurück (Haversine)."""
+        """Index of the nearest course point (haversine)."""
         if course_lat_array is None or course_lon_array is None:
             return None
         lat_val = safe_float(latitude)

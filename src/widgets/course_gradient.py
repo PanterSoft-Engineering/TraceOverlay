@@ -1,7 +1,7 @@
 """
-Gradient-Rendering-Logik für das CourseWidget.
+Gradient colouring of the Course Widget.
 
-Kapselt Farb-Paletten und die Grenzen des Wert→Farbe-Mappings.
+Holds the colour palettes and the limits of the value → colour mapping.
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ RGB = Tuple[int, int, int]
 # ──────────────────────────────────────────────────────────────────
 
 class CourseGradient:
-    """Verwaltet Paletten-Cache und Auto-Limits."""
+    """Holds the palette cache and the auto limits."""
 
     def __init__(
         self,

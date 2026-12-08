@@ -1,11 +1,11 @@
 """
-Lap-Timing-Logik für das CourseWidget.
+Lap timing of the Course Widget.
 
-Kapselt die gesamte Runden-Erkennung:
-  - Vorberechnung aller Crossings aus vorhandenen GPS-Daten
-  - Lap-State-Tracking bei Timeline-Scrubbing
-  - Rundenzeit-Statistik (best/current/recent)
-  - Overlay-Text-Erzeugung
+All lap detection in one place:
+  - every crossing computed up front from the GPS data
+  - lap state while the timeline is scrubbed
+  - lap time statistics (best/current/recent)
+  - the overlay text
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import logging
 # ──────────────────────────────────────────────────────────────────
 
 class LapTracker:
-    """Eigenständige Runden-Erkennung und -Statistik."""
+    """Lap detection and lap statistics, independent of any widget."""
 
     MIN_AUTOGUARD_LAP_TIME = 1.0
     CROSSING_TIME_TOLERANCE = 0.05
@@ -61,7 +61,7 @@ class LapTracker:
             percent_val = max(0.0, min(100.0, percent_val))
         self.lap_trigger_track_percent = percent_val
 
-        # Ziel-Trigger für Einzel-Hotlaps (kein geschlossener Rundkurs).
+        # Finish trigger for single hotlaps (no closed circuit).
         # None = klassischer Rundkurs (Start = Ziel).
         self.lap_finish_track_percent = normalize_finish_percent(
             lap_finish_track_percent
@@ -91,7 +91,7 @@ class LapTracker:
         self._last_reported_crossing_index = -1
 
     def update_detection_requirements(self, average_laps_enabled: bool) -> bool:
-        """Aktualisiert ``_lap_detection_active`` und gibt True zurück bei Änderung."""
+        """Updates ``_lap_detection_active``; True when it changed."""
         want_active = bool(self.lap_trigger_enabled or average_laps_enabled)
         previous = self._lap_detection_active
         if want_active == previous:
@@ -115,7 +115,7 @@ class LapTracker:
         return self.lap_finish_track_percent is not None
 
     def lap_segments(self) -> List[Tuple[float, float]]:
-        """(start, ende) je Runde. Hotlap: Paare, sonst aufeinanderfolgende Crossings."""
+        """(start, end) per lap. Hotlap: pairs; otherwise consecutive crossings."""
         cr = self._lap_crossings
         if self.hotlap_mode:
             return list(zip(cr[0::2], cr[1::2]))
@@ -124,7 +124,7 @@ class LapTracker:
     # ── Statistik ────────────────────────────────────────────────
 
     def lap_durations(self, until_timestamp: Optional[float] = None) -> List[float]:
-        """Gültige Rundenzeiten; optional nur Runden, die bis ``until_timestamp`` fertig sind."""
+        """Valid lap times; optionally only laps finished by ``until_timestamp``."""
         return [
             end - start
             for start, end in self.lap_segments()
@@ -142,7 +142,7 @@ class LapTracker:
     # ── Crossing-Registrierung ───────────────────────────────────
 
     def record_crossing(self, timestamp: float) -> Tuple[bool, Optional[float], Optional[int]]:
-        """Sortiert einfügen, dedupliziert, prüft Min-Zeit."""
+        """Inserts sorted, drops duplicates, enforces the minimum lap time."""
         if timestamp is None or not math.isfinite(timestamp):
             return False, None, None
 
@@ -206,7 +206,7 @@ class LapTracker:
         projection: CourseProjection,
         course_points: list,
     ) -> None:
-        """Berechnet alle Lap-Crossings vorab aus den vollständigen GPS-Daten."""
+        """Computes every lap crossing up front from the complete GPS data."""
         self._lap_crossings = []
         self._last_reported_crossing_index = -1
         self._lap_start_timestamp = None
@@ -252,10 +252,10 @@ class LapTracker:
                 self.recalculate_stats()
                 return
 
-        # ponytail: Erkennung läuft ausschließlich über den Trigger-Radius.
-        # Strecken-Prozent wird vorab in einen Kurspunkt übersetzt – nur so
-        # wird jede Runde erkannt (ein Prozentwert über der Gesamtaufnahme
-        # würde genau einmal ausgelöst).
+        # ponytail: detection runs only on the trigger radius. A track
+        # percentage is turned into a course point first -- only then is
+        # every lap detected (a percentage of the whole recording would fire
+        # exactly once).
         if (
             self.lap_trigger_latitude is None
             and self.lap_trigger_longitude is None
@@ -326,7 +326,7 @@ class LapTracker:
     def _scan_crossings(
         time_arr: np.ndarray, inside_flags: np.ndarray,
     ) -> List[float]:
-        """Zeitpunkte, zu denen der Trigger-Radius betreten wird."""
+        """Times at which the trigger radius is entered."""
         new_crossings: List[float] = []
         prev_inside = False
 
@@ -355,7 +355,7 @@ class LapTracker:
         current_timestamp: Optional[float],
         previous_timestamp: Optional[float],
     ) -> None:
-        """Aktualisiert Lap-State bei Timeline-Navigation (bisect)."""
+        """Updates the lap state when the timeline moves (bisect)."""
         if not self._lap_detection_active or not self._lap_crossings:
             return
 
@@ -399,7 +399,7 @@ class LapTracker:
     def format_overlay_text(
         self, current_timestamp: Optional[float]
     ) -> Optional[str]:
-        """Erzeugt den Lap-Overlay-String (best/current/recent)."""
+        """The lap overlay text (best/current/recent)."""
         best_line = "Best: --"
         if self.best_lap is not None and math.isfinite(self.best_lap):
             best_line = f"Best: {self.best_lap:.2f}s"
@@ -412,7 +412,7 @@ class LapTracker:
             and self._lap_crossings
         ):
             idx = bisect.bisect_right(self._lap_crossings, current_timestamp) - 1
-            # Hotlap: ungerader Index = hinter dem Ziel, keine laufende Runde
+            # Hotlap: odd index = past the finish, no lap running
             if idx >= 0 and not (self.hotlap_mode and idx % 2 == 1):
                 prev_crossing = self._lap_crossings[idx]
 
@@ -427,7 +427,7 @@ class LapTracker:
                 current_line = f"Current: {current_value:.2f}s"
 
         target_recent = self.RECENT_LAP_HISTORY_LENGTH
-        # Nur Runden, die vor der aktuellen Timeline-Position beendet wurden.
+        # Only laps finished before the current timeline position.
         if current_timestamp is not None and math.isfinite(current_timestamp):
             completed = self.lap_durations(current_timestamp)
         else:
@@ -450,7 +450,7 @@ class LapTracker:
     # ── Trigger-Konfiguration ────────────────────────────────────
 
     def apply_track_percent_trigger(self, course_points: list) -> bool:
-        """Setzt Trigger-Lat/Lon basierend auf ``lap_trigger_track_percent``."""
+        """Sets the trigger lat/lon from ``lap_trigger_track_percent``."""
         point = point_at_percent(course_points, self.lap_trigger_track_percent)
         if point is None:
             return False
@@ -458,7 +458,7 @@ class LapTracker:
         return True
 
     def get_finish_point(self, course_points: list) -> Optional[Tuple[float, float]]:
-        """(lat, lon) des Ziel-Triggers oder None im Rundkurs-Modus."""
+        """(lat, lon) of the finish trigger, or None on a circuit."""
         return point_at_percent(course_points, self.lap_finish_track_percent)
 
     # ── Lap-Info-API ─────────────────────────────────────────────
@@ -505,7 +505,7 @@ class LapTracker:
 # ──────────────────────────────────────────────────────────────────
 
 def normalize_finish_percent(value) -> Optional[float]:
-    """Ziel-Prozent normalisieren. Negativ/leer = kein Ziel-Trigger (Rundkurs)."""
+    """Normalises the finish percentage. Negative/empty = no finish trigger (circuit)."""
     percent = safe_float(value)
     if percent is None or not math.isfinite(percent) or percent < 0.0:
         return None
@@ -515,12 +515,12 @@ def normalize_finish_percent(value) -> Optional[float]:
 def pair_start_finish(
     starts: List[float], finishes: List[float],
 ) -> List[float]:
-    """Verschachtelt Start-/Ziel-Crossings zu [start, ziel, start, ziel, ...]."""
+    """Interleaves start/finish crossings into [start, finish, start, finish, ...]."""
     paired: List[float] = []
     fi = 0
     for start in starts:
         if paired and start <= paired[-1]:
-            continue  # Start liegt noch in der vorherigen Runde
+            continue  # start still lies in the previous lap
         while fi < len(finishes) and finishes[fi] <= start:
             fi += 1
         if fi >= len(finishes):

@@ -19,6 +19,8 @@ tests/
     ├── test_course_projection.py
     ├── test_field_types.py
     ├── test_hardware_encoder.py
+    ├── test_l10n.py         # every catalog translates the widget schema
+    ├── test_symbols.py      # every shipped symbol has a source and license
     └── test_widget_presets.py
 ```
 
