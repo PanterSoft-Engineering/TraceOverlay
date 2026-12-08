@@ -435,6 +435,9 @@ def probe_video(path: str) -> dict:
 
     cap = cv2.VideoCapture(path)
     try:
+        # Stored pixels on every OpenCV: from 4.14 the size is reported
+        # already rotated, and the rotation below would undo it.
+        cap.set(cv2.CAP_PROP_ORIENTATION_AUTO, 0)
         width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         fps = float(cap.get(cv2.CAP_PROP_FPS))
