@@ -36,7 +36,7 @@ The macOS build is signed and notarized by Apple. The Windows build is not signe
 To build and run from source:
 
 - Flutter (desktop)
-- Python 3.8+
+- Python 3.12 (as CI and the release builds; 3.10 is the minimum)
 - FFmpeg
 
 ## Install
@@ -47,22 +47,6 @@ make setup  # just the Python venv
 ```
 
 On Windows, install GNU make first (`winget install GnuWin32.Make`); admin rights needed for VS/Developer Mode steps.
-
-<details>
-<summary>Alternative: pip / setup.sh</summary>
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-or
-
-```bash
-./setup.sh
-```
-</details>
 
 ## Run
 

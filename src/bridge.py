@@ -212,8 +212,8 @@ def process(code: str) -> dict:
     for var, name in used.items():
         env[var] = np.interp(t, *_get(name))
 
-    # ponytail: exec, no sandbox -- the same trust boundary as the PyQt dialog
-    # this replaces. A config file from elsewhere is code from elsewhere.
+    # ponytail: exec, no sandbox. Code from a loaded file only gets here after
+    # the user agreed to run it (app/lib/dialogs/code_trust.dart).
     try:
         # A field's snippet is usually just the expression for that field
         # ("vehicle_speed * 3.6"); only a multi-step one needs assignments.
