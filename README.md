@@ -8,6 +8,10 @@
   Flutter desktop app + Python backend for overlaying MF4 signal data on synchronized video.
 </p>
 
+<p align="center">
+  <a href="https://pantersoft.de/en/projects/traceoverlay/">Project page on pantersoft.de</a>
+</p>
+
 ## Features
 
 - 🎥 Synchronized video + MF4 playback
