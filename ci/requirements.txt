@@ -1,4 +1,4 @@
 # Build tools of ci/package.py, on top of requirements.txt.
-pyinstaller
+pyinstaller==6.22.3
 # Pinned: it decides which FFmpeg we ship. On a change, correct FFMPEG in ci/ffmpeg_source.py and THIRD_PARTY_NOTICES.md.
 imageio-ffmpeg==0.8.2

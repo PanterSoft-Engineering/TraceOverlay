@@ -1,0 +1,3 @@
+# License log, read by PanterSoft's licenses.py: packages outside the freely usable licenses, each with the reason.
+package PyPI/pyinstaller GPL-2.0  # 2026-12-29 build tool; its bootloader has an exception that allows any license for the packaged app
+package PyPI/pyinstaller-hooks-contrib@2026.11.0 GPL-2.0-or-later AND Apache-2.0  # 2026-12-29 build tool; only its runtime hooks (Apache-2.0) get into the app
