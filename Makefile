@@ -83,5 +83,5 @@ ui_build: ## Build the release desktop bundle
 
 .PHONY: package
 package: ## Build this machine's installer into dist/ (VERSION=1.2.3); CI does it per platform on tags
-	$(VENV_PY) -m pip install -q pyinstaller imageio-ffmpeg
+	$(VENV_PY) -m pip install -q -r ci/requirements.txt
 	$(VENV_PY) ci/package.py $(or $(VERSION),0.0.0)
