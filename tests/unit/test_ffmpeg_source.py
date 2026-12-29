@@ -25,12 +25,22 @@ def test_another_ffmpeg_stops_the_build():
 
 def test_notices_list_the_same_sources():
     notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
-    for version, source, build in FFMPEG.values():
-        assert source in notices and build.split()[0] in notices
+    rows = {r[0].split()[0]: r[1:] for r in
+            ([c.strip() for c in line.strip("|").split("|")] for line in notices.splitlines() if line.startswith("|"))}
+    for name, system in (("macOS", "darwin"), ("Windows", "win32"), ("Linux", "linux")):
+        version, source, build = FFMPEG[system]
+        assert version.lstrip("n").startswith(rows[name][0])
+        assert rows[name][1:] == [source, build.split()[0]]
 
 
 def test_ffmpeg_version_is_pinned():
     assert re.search(r"^imageio-ffmpeg==[\d.]+$", (ROOT / "ci/requirements.txt").read_text(), re.M)
+
+
+def test_a_cpu_without_an_installer_stops_with_a_reason(monkeypatch, tmp_path):
+    monkeypatch.setattr("platform.machine", lambda: "x86_64")
+    with pytest.raises(SystemExit, match="we release no installer"):
+        write_source(tmp_path / "ffmpeg", "darwin", tmp_path / "out.txt")
 
 
 def test_writes_the_output_of_the_shipped_binary(tmp_path):

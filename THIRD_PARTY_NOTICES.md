@@ -22,16 +22,16 @@ and the license files of the bundled Python packages in `bridge/licenses/`.
 
 ## FFmpeg
 
-TraceOverlay starts FFmpeg as a separate, unmodified program. Each installer
-contains `bridge/licenses/FFMPEG-SOURCE.txt` with the version, source and full
-configuration of its FFmpeg. TraceOverlay 1.0.0 and later releases until the
-next change of this table contain:
+TraceOverlay starts FFmpeg as a separate, unmodified program. This is the
+FFmpeg in the installers of TraceOverlay 1.0.0 to 1.1.1 and of the next
+release. Installers after 1.1.1 also contain `bridge/licenses/FFMPEG-SOURCE.txt`
+with the version, source and full configuration.
 
 | Installer | Version | Source | Build |
 |---|---|---|---|
 | macOS arm64 | 9.0 | https://ffmpeg.org/releases/ffmpeg-9.0.tar.xz | https://www.osxexperts.net/ |
 | Windows x64 | 9.0.2 | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz | https://github.com/GyanD/codexffmpeg/releases/tag/9.0.2 |
-| Linux x86_64, arm64 | 9.0.2-17-g2a571b6068 | https://github.com/FFmpeg/FFmpeg/archive/2a571b6068.tar.gz | https://github.com/BtbN/FFmpeg-Builds/tree/autobuild-2026-09-30-13-08 |
+| Linux x86_64, arm64 | 9.0.2-17-g2a571b6068 | https://github.com/FFmpeg/FFmpeg/archive/2a571b606854520cf89804d8030c8b328e621689.tar.gz | https://github.com/BtbN/FFmpeg-Builds/tree/6c9aec5fc9a72ec3abedd1fa84db141fa18cf52b |
 
 Source of a GPL or LGPL component that you cannot find through these links:
 open an issue in this repository.
