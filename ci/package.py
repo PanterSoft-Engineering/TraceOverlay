@@ -26,6 +26,8 @@ import urllib.request
 from importlib import metadata
 from pathlib import Path
 
+from ffmpeg_source import write_source
+
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 BUILD = ROOT / "build" / "release"
@@ -78,6 +80,7 @@ def freeze_bridge() -> Path:
                     dirs_exist_ok=True)
     shutil.copy2(ROOT / "assets" / "widget_presets.json", out / "assets")
     copy_licenses(out / "licenses")
+    write_source(out / exe, sys.platform, out / "licenses" / "FFMPEG-SOURCE.txt")
     return out
 
 

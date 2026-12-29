@@ -77,7 +77,7 @@ To add a language, copy `de.json` to `<code>.json` (e.g. `fr.json`), set `_langu
 ## Build releases
 
 ```bash
-.venv/bin/pip install pyinstaller imageio-ffmpeg
+.venv/bin/pip install -r ci/requirements.txt
 .venv/bin/python ci/package.py 1.2.3     # -> dist/TraceOverlay-<os>-<arch>.<ext>
 ```
 
